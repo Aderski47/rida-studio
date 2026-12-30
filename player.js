@@ -1,7 +1,62 @@
+// Keep one soundtrack independent of the scrolling hero and motion preference.
+const music = document.querySelector('#soundtrack')
+const sound = document.querySelector('#sound')
+let wantsMusic = true, starting = false
+try { wantsMusic = localStorage.getItem('reb.music') !== 'off' } catch {}
+function soundState(){
+  const playing = !music.paused && !music.error
+  sound.setAttribute('aria-pressed',String(playing))
+  sound.querySelector('span').textContent = music.error ? 'Retry' : playing ? 'On' : 'Off'
+  sound.title = playing ? 'Turn music off' : 'Play background music'
+}
+async function startMusic(){
+  if (!wantsMusic || starting || !music.paused) return
+  starting = true
+  try { await music.play() } catch { /* Retry on a user gesture if autoplay is blocked. */ }
+  finally { starting = false; soundState() }
+}
+music.volume = .46
+for (const name of ['playing','pause','error']) music.addEventListener(name,soundState)
+sound.hidden = false
+sound.addEventListener('click',()=>{
+  wantsMusic = music.paused || !!music.error
+  try { localStorage.setItem('reb.music',wantsMusic ? 'on' : 'off') } catch {}
+  if (wantsMusic) {
+    if (music.error) music.load()
+    startMusic()
+  } else music.pause()
+  soundState()
+})
+function unlockMusic(event){
+  if (sound.contains(event.target) || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+  startMusic()
+}
+for (const type of ['click','touchend','keydown']) document.addEventListener(type,unlockMusic,{passive:true})
+window.addEventListener('pageshow',startMusic)
+soundState()
+startMusic()
+
+// Lower the bed during an embedded film. The silent 3D clips need no change.
+const filmOrigin='https://www.youtube-nocookie.com'
+function watchFilm(frame){
+  frame.addEventListener('load',()=>{
+    frame.contentWindow?.postMessage(JSON.stringify({event:'listening',id:frame.id}),filmOrigin)
+  })
+}
+window.addEventListener('message',e=>{
+  if(!active || e.origin!==filmOrigin || e.source!==active.frame.contentWindow)return
+  let data=e.data
+  if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
+  const state=data?.event==='onStateChange'?data.info:data?.info?.playerState
+  if(state===1)music.volume=.065
+  if([0,2,5].includes(state))music.volume=.46
+})
+
 const videos = document.querySelectorAll('main video')
 let active
 function closePlayer() {
   if (active) active.frame.replaceWith(active.link)
+  music.volume=.46
   active = null
 }
 for (const link of document.querySelectorAll('[data-video]')) {
@@ -14,7 +69,9 @@ for (const link of document.querySelectorAll('[data-video]')) {
     frame.title = link.getAttribute('aria-label')
     frame.allowFullscreen = true
     frame.referrerPolicy = 'origin'
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?playsinline=1&rel=0'
+    frame.id='film-'+link.dataset.video
+    watchFilm(frame)
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)
     link.replaceWith(frame)
     active = {frame,link}
     frame.focus()

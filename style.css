@@ -149,3 +149,12 @@ nav a:nth-child(2){display:none}
 .gallery figcaption span{display:none}
 }
 @media(prefers-reduced-motion:reduce){.screen .moving{transition:none}}
+.controls{display:flex;align-items:center;gap:14px}
+#sound{font:13px monospace;min-height:44px;min-width:54px;padding:0}
+#sound i{font:17px Arial;vertical-align:middle}
+#sound[aria-pressed=true]{color:var(--accent)}
+.controls [hidden]{display:none}
+@media(max-width:880px){nav a:nth-child(4),nav a:nth-child(5){display:none}}
+@media(max-width:760px){.controls{gap:6px}#sound{min-width:46px}}
+@media(max-width:450px){nav a:nth-child(2){display:none}}
+@media(max-width:350px){.bar{gap:4px;width:95%}nav{gap:9px}.controls{gap:3px}}
