@@ -167,3 +167,51 @@ footer{padding-bottom:85px}
 @media(max-width:365px){nav{width:100%}.contact{font-size:12px;gap:0 10px}.identity small{letter-spacing:.03em}.hero .actions{gap:14px}}
 @media(max-height:560px) and (orientation:landscape){.hero{padding:22px 0 0;gap:6px}.hero h1{font-size:17svh}.hero .actions{margin-top:10px}.contact{margin:0}.reel{padding-block:0}}
 @media(prefers-reduced-motion:no-preference){.identity{animation:rise .8s ease-out both}@keyframes rise{from{transform:translateY(16px);opacity:.25}to{transform:translateY(0);opacity:1}}}
+html{overflow-x:clip}
+.screen .moving{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;opacity:0;transition:opacity .4s}
+.screen .moving.ready{opacity:1}
+.screen video::-webkit-media-controls,.screen video::-webkit-media-controls-start-playback-button{display:none!important}
+#studio{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100vh;height:100svh;background:#06090b}
+html.reactive #studio{height:141vh;height:141svh;background:transparent}
+.booth{height:100vh;height:100svh;overflow:hidden;position:sticky;top:0;isolation:isolate;background:radial-gradient(ellipse at 50% 39%,#182128 0%,#0d1319 42%,#050709 78%);--lamp:50%;--read:50%}
+.slate,.enter,.tuning label{font:600 12px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase}
+.slate{display:flex;align-items:center;position:absolute;inset:0 5% auto;gap:26px;padding-top:clamp(10px,3vh,32px);z-index:4}
+.slate span{color:#b5babb}
+.slate a{padding:14px 0}
+.slate a:first-child{margin-right:auto}
+.slate a:last-child,.enter:hover{color:var(--accent)}
+.pool,.set,.booth:after{position:absolute;inset:0;pointer-events:none}
+.pool{background:radial-gradient(ellipse 24% 72% at var(--lamp) -9%,#ffdfad52,transparent 95%),radial-gradient(ellipse 37% 42% at var(--lamp) 36%,#ffce8414,transparent)}
+.set{display:flex;justify-content:center;align-items:center;bottom:18%}
+.turntable{position:relative;flex-shrink:0;width:min(99vw,95svh);aspect-ratio:4/3;mask-image:radial-gradient(ellipse 51% 50%,#000 63%,transparent 100%)}
+#angles{position:absolute;inset:0;background-repeat:no-repeat;background-size:500% 300%;opacity:0}
+.turntable.loaded #angles{opacity:1}
+.turntable.loaded img{opacity:0}
+.booth:after{content:"";background:linear-gradient(transparent 45%,#06080a99 67%,#050709 84%)}
+.tuning{position:absolute;bottom:9%;left:50%;width:min(86%,480px);transform:translateX(-50%);text-align:center;z-index:2}
+.tuning small{font-size:11px;letter-spacing:.16em}
+.tuning strong{display:block;font:normal min(12svh,17vw,120px)/.97 Display,Impact,sans-serif;margin:6px 0}
+.tuning label{color:#d4d1c8;font-size:10px;font-weight:400}
+.scale{position:relative;height:46px;max-width:300px;margin:4px auto 0;direction:ltr}
+.scale:before,.scale:after{content:"";position:absolute;left:0;right:0;bottom:12px;height:9px;background:repeating-linear-gradient(90deg,#adb2b8 0 1px,transparent 1px 2.5%);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.scale:after{height:16px;background:repeating-linear-gradient(90deg,#adb2b8 0 1px,transparent 1px 12.5%)}
+.needle{width:2px;height:26px;background:var(--accent);position:absolute;bottom:9px;left:var(--read);z-index:1;box-shadow:0 0 9px #ff744f88}
+#dial{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;z-index:3;touch-action:pan-y}
+.scale:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.enter{position:absolute;bottom:16px;left:5%;padding:14px 0;z-index:3}
+#motion{font-size:13px}
+@media(max-width:700px){
+ .turntable{width:min(132vw,83svh)}.slate span{display:none}.slate{gap:16px}
+ .slate,.enter{font-size:11px}
+ .tuning{bottom:11%}.tuning strong{font-size:min(17vw,10svh)}
+ .tuning small{font-size:10px}
+ .scale{width:80%}
+}
+@media(max-height:550px){.tuning{bottom:2%}.tuning label,.tuning small{display:none}.tuning strong{font-size:9svh}.scale{width:150px;height:40px}.slate{padding-top:0}.enter{font-size:10px;bottom:4px}.set{bottom:15%}}
+@media(prefers-reduced-motion:no-preference){
+ .turntable img{animation:ignite .8s both}
+ @keyframes ignite{from{filter:brightness(.1)}to{filter:brightness(1)}}
+ .gallery a{position:relative}
+ .gallery a:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 170px at var(--x) var(--y),#ffe2bc20,transparent);opacity:0;transition:opacity .3s}
+ .gallery a:hover:after{opacity:1}
+}

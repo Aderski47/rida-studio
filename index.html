@@ -19,16 +19,32 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 </head>
 <body>
-<div class="screen" aria-hidden="true"><video id="background" autoplay muted loop playsinline disablepictureinpicture tabindex="-1" poster="images/horizon.webp" src="horizon.mp4"></video></div>
-<button id="motion" type="button" aria-label="Pause background video" hidden>Ⅱ</button>
-<header id="top"><a class="mark" href="#top" aria-label="Rida El Bani home">REB<span>.</span></a>
+<div class="screen" aria-hidden="true"></div>
+<button id="motion" type="button" aria-label="Pause motion" hidden>Ⅱ</button>
+<div id="studio">
+ <div class="booth">
+  <div class="slate"><a href="#top">Rida El Bani <span>/ Camera trainee</span></a><a href="Rida-El-Bani-CV.pdf" download>CV ↓</a><a href="#top">Skip intro ↘</a></div>
+  <div class="pool"></div>
+  <div class="set">
+   <div class="turntable" role="img" aria-label="My Sony ICF-P36 radio on a small wooden table under a studio light"><img width="1200" height="900" src="images/station.webp" fetchpriority="high" alt=""><div id="angles"></div></div>
+  </div>
+  <div class="tuning">
+   <small>Sony ICF-P36 &nbsp; / &nbsp; Blender</small>
+   <strong>Essaouira</strong>
+   <label for="dial">Drag to change the camera angle</label>
+   <div class="scale"><div class="needle"></div><input id="dial" type="range" min="0" max="12" step="1" value="6" aria-label="Radio camera angle"></div>
+  </div>
+  <a href="#top" class="enter">Scroll to portfolio ↓</a>
+ </div>
+</div>
+<header id="top"><a class="mark" href="#studio" aria-label="Rida El Bani home">REB<span>.</span></a>
 <nav aria-label="Portfolio"><a href="#work">Experience</a><a href="#films">Films</a><a href="#photos">Photos</a><a href="#training">Training</a><a href="#skills">Skills</a></nav></header>
 <main>
 <section class="hero" aria-label="Introduction">
@@ -96,6 +112,6 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <div class="tools"><article><h3>Post-production</h3><p>Editing and colour grading in DaVinci Resolve and Premiere Pro. Photography in Lightroom and Photoshop. 3D and compositing in Blender, Maya and After Effects.</p><p>I also design and develop websites.</p></article>
 <article><div class="pair"><img src="images/real.webp" alt="The original radio from Essaouira" loading="lazy" width="1088" height="816"><img src="images/radio.webp" alt="My Blender model of the radio" loading="lazy" width="1000" height="690"></div><b>Sony ICF-P36 · Blender</b><p>I scanned a pocket radio I bought in Essaouira with my iPhone 8 and rebuilt it in 3D.</p></article></div></section>
 </main>
-<footer><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="tel:+212770735429">+212 770 735 429</a><a href="#top">Back to top ↑</a></footer>
-<script src="player.js?v=6" defer></script>
+<footer><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="tel:+212770735429">+212 770 735 429</a><a href="#studio">Back to top ↑</a></footer>
+<script src="player.js?v=8" defer></script>
 </body></html>

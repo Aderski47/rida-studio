@@ -53,35 +53,104 @@ viewer.ontouchend=e=>{
  const dx=e.changedTouches[0].clientX-startX
  if(Math.abs(dx)>60)showShot(current-Math.sign(dx))
 }
-const background=document.getElementById('background')
-const toggle=document.getElementById('motion')
-const screenLayer=document.querySelector('.screen')
+const $=sel=>document.querySelector(sel)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-let requested=!reduced.matches
-background.muted=true
-toggle.hidden=false
-function syncMotion(){
- const moving=!background.paused && !background.ended
+const compact=matchMedia('(max-width: 800px), (pointer: coarse)')
+const screenLayer=$('.screen'), toggle=$('#motion'), booth=$('.booth'), dial=$('#dial'), set=$('.set')
+const angles=$('#angles'), stage=$('#studio')
+let moving=!reduced.matches, media, useImage=false
+function stopBackground(){
+ const prev=media
+ media=null
+ if(prev){prev.remove();if(prev.tagName==='VIDEO')prev.pause()}
+}
+function fallback(v){
+ if(v!==media||document.hidden)return
+ useImage=true
+ stopBackground()
+ runBackground()
+}
+function runBackground(){
+ if(!moving||document.hidden){stopBackground();return}
+ if(media)return
+ if(compact.matches||useImage||navigator.maxTouchPoints>0){
+  const pic=new Image()
+  media=pic
+  pic.alt=''
+  pic.className='moving'
+  pic.onload=()=>pic.classList.add('ready')
+  pic.src='images/horizon-mobile.webp'
+  screenLayer.append(pic)
+  return
+ }
+ const vid=document.createElement('video')
+ media=vid
+ vid.muted=vid.defaultMuted=vid.loop=vid.playsInline=true
+ vid.disablePictureInPicture=true
+ vid.tabIndex=-1
+ vid.className='moving'
+ vid.onplaying=()=>vid.classList.add('ready')
+ vid.onpause=vid.onerror=()=>fallback(vid)
+ vid.src='horizon.mp4'
+ screenLayer.append(vid)
+ vid.play().catch(()=>fallback(vid))
+ setTimeout(()=>{if(media===vid&&!vid.classList.contains('ready'))fallback(vid)},4000)
+}
+const sheet=new Image()
+sheet.onload=()=>{
+ angles.style.backgroundImage='url("images/angles.webp")'
+ $('.turntable').classList.add('loaded')
+}
+sheet.onerror=()=>{$('.scale').hidden=true;$('.tuning label').hidden=true}
+sheet.src='images/angles.webp'
+function view(n){
+ const value=Math.max(0,Math.min(12,Math.round(n)))
+ dial.value=value
+ angles.style.backgroundPosition=(value%5*25)+'% '+(Math.floor(value/5)*50)+'%'
+ booth.style.setProperty('--lamp',(36+value*28/12)+'%')
+ booth.style.setProperty('--read',(5+value*7.5)+'%')
+ dial.setAttribute('aria-valuetext',Math.round(6.4+value*3.61)+' degrees')
+}
+view(6)
+dial.oninput=()=>view(+dial.value)
+function track(e){
+ if(e.target.closest('a,input,label,.scale')||(!moving&&e.buttons===0))return
+ const pos=e.clientX/booth.clientWidth
+ view((pos-.14)*12/.72)
+}
+booth.addEventListener('pointermove',track,{passive:true})
+booth.addEventListener('pointerdown',track,{passive:true})
+for(const a of shots)a.addEventListener('pointermove',e=>{
+ const rect=a.getBoundingClientRect()
+ a.style.setProperty('--x',e.clientX-rect.left+'px')
+ a.style.setProperty('--y',e.clientY-rect.top+'px')
+})
+const clamp=x=>Math.min(1,Math.max(0,x))
+let pending=false
+function paint(){
+ pending=false
+ const y=scrollY,h=booth.offsetHeight
+ const p=moving?clamp(y/Math.max(1,stage.offsetHeight-h)):0
+ const dim=clamp((y-stage.offsetHeight)/(innerHeight*.74))
+ screenLayer.style.setProperty('--dim',(.04+.62*dim).toFixed(3))
+ booth.style.opacity=moving?1-clamp((y/h-.16)/.84):1
+ booth.inert=y>h*.98
+ set.style.transform='scale('+(1+p*.34)+')'
+ $('.tuning').style.transform='translate(-50%,'+p*45+'px)'
+ if(y>=0&&p<1&&moving)view(6+6*p)
+}
+function update(){
+ document.documentElement.classList.toggle('reactive',moving)
+ toggle.hidden=false
  toggle.textContent=moving?'Ⅱ':'▶'
- toggle.title=moving?'Pause background video':'Play background video'
+ toggle.title=moving?'Pause motion':'Resume motion'
  toggle.setAttribute('aria-label',toggle.title)
+ runBackground()
+ paint()
 }
-function updateMotion(){
- if(requested&&!document.hidden)background.play().catch(syncMotion)
- else background.pause()
- syncMotion()
-}
-toggle.onclick=()=>{requested=background.paused;updateMotion()}
-background.addEventListener('play',syncMotion)
-background.addEventListener('pause',syncMotion)
-background.addEventListener('error',()=>{background.hidden=true;toggle.hidden=true})
-reduced.addEventListener('change',()=>{requested=!reduced.matches;updateMotion()})
-document.addEventListener('visibilitychange',updateMotion)
-updateMotion()
-function dim(){
- const amount=Math.min(1,Math.max(0,window.scrollY/(window.innerHeight*.74)))
- screenLayer.style.setProperty('--dim',(.04+.62*amount).toFixed(3))
-}
-window.addEventListener('scroll',dim,{passive:true})
-window.addEventListener('resize',dim)
-dim()
+toggle.onclick=()=>{moving=!moving;update()}
+reduced.addEventListener('change',()=>{moving=!reduced.matches;update()})
+document.addEventListener('visibilitychange',runBackground)
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(paint)}},{passive:true})
+addEventListener('resize',paint)
+update()
