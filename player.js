@@ -1,38 +1,54 @@
 // Keep one soundtrack independent of the scrolling hero and motion preference.
 const music = document.querySelector('#soundtrack')
 const sound = document.querySelector('#sound')
-let wantsMusic = true, starting = false
+let wantsMusic = true, playing = false, failed = false
 try { wantsMusic = localStorage.getItem('reb.music') !== 'off' } catch {}
 function soundState(){
-  const playing = !music.paused && !music.error
-  sound.setAttribute('aria-pressed',String(playing))
-  sound.querySelector('span').textContent = music.error ? 'Retry' : playing ? 'On' : 'Off'
-  sound.title = playing ? 'Turn music off' : 'Play background music'
+  const on = playing && !music.paused && !music.error
+  const seconds = Math.floor(music.currentTime || 0)
+  const label = on ? '0:' + String(seconds).padStart(2,'0') : failed || music.error ? 'Retry' : 'Play'
+  sound.setAttribute('aria-pressed',String(on))
+  sound.querySelector('span').textContent = label
+  sound.title = on ? 'Pause background music' : 'Play background music'
+  sound.setAttribute('aria-label',sound.title)
 }
-async function startMusic(){
-  if (!wantsMusic || starting || !music.paused) return
-  starting = true
-  try { await music.play() } catch { /* Retry on a user gesture if autoplay is blocked. */ }
-  finally { starting = false; soundState() }
+async function startMusic(manual = false){
+  if (!wantsMusic || (!manual && !music.paused)) return
+  failed = false
+  if (music.error) music.load()
+  music.muted = false
+  try {
+    await music.play()
+    playing = !music.paused
+  } catch (error) {
+    if (error?.name === 'AbortError') return
+    failed = manual || (error && error.name !== 'NotAllowedError')
+    if (failed) music.controls = true
+  }
+  soundState()
 }
-music.volume = .46
-for (const name of ['playing','pause','error']) music.addEventListener(name,soundState)
+music.volume = .85
+music.controls = false
+music.addEventListener('playing',()=>{ playing=true; failed=false; music.controls=false; soundState() })
+for (const name of ['pause','waiting','error']) music.addEventListener(name,()=>{
+  playing=false
+  soundState()
+})
+music.addEventListener('timeupdate',soundState)
 sound.hidden = false
 sound.addEventListener('click',()=>{
-  wantsMusic = music.paused || !!music.error
+  wantsMusic = !playing || music.paused || !!music.error
   try { localStorage.setItem('reb.music',wantsMusic ? 'on' : 'off') } catch {}
-  if (wantsMusic) {
-    if (music.error) music.load()
-    startMusic()
-  } else music.pause()
+  if (wantsMusic) startMusic(true)
+  else { playing=false; music.pause() }
   soundState()
 })
 function unlockMusic(event){
-  if (sound.contains(event.target) || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+  if (sound.contains(event.target) || event.target===music || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
   startMusic()
 }
 for (const type of ['click','touchend','keydown']) document.addEventListener(type,unlockMusic,{passive:true})
-window.addEventListener('pageshow',startMusic)
+window.addEventListener('pageshow',()=>startMusic())
 soundState()
 startMusic()
 
@@ -49,14 +65,14 @@ window.addEventListener('message',e=>{
   if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
   const state=data?.event==='onStateChange'?data.info:data?.info?.playerState
   if(state===1)music.volume=.065
-  if([0,2,5].includes(state))music.volume=.46
+  if([0,2,5].includes(state))music.volume=.85
 })
 
 const videos = document.querySelectorAll('main video')
 let active
 function closePlayer() {
   if (active) active.frame.replaceWith(active.link)
-  music.volume=.46
+  music.volume=.85
   active = null
 }
 for (const link of document.querySelectorAll('[data-video]')) {
