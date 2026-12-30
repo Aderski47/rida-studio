@@ -19,42 +19,29 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 </head>
 <body>
-<div id="opening">
- <div class="room">
-  <div class="credit"><a href="#profile">Rida El Bani <span>/ Camera trainee</span></a><a href="Rida-El-Bani-CV.pdf" download>CV ↓</a><a href="mailto:elbani-reda@live.fr">Contact ↗</a></div>
-  <div class="beam"></div>
-  <div class="scene"><img width="1200" height="900" src="images/station.webp" alt="My Sony ICF-P36 on a small wooden table in a dark studio" fetchpriority="high"></div>
-  <div class="dust" aria-hidden="true"></div>
-  <div class="station-title"><small>01 &nbsp; / &nbsp; Sony ICF-P36</small><strong>Essaouira</strong><p>I found this radio in Essaouira.<br>I scanned it with my phone and rebuilt it in Blender.</p></div>
-  <div class="orbit" aria-hidden="true">
-   <img src="images/reflection.webp" alt=""><img src="images/light.webp" alt=""><img src="images/cliff.webp" alt=""><img src="images/earth.webp" alt="">
-   <img src="images/felucca.webp" alt=""><img src="images/radio.webp" alt="">
-   <strong>Rida El Bani</strong><small>Camera trainee &nbsp; / &nbsp; Morocco</small>
-  </div>
-  <a class="descend" href="#profile">Scroll or skip ↓</a>
-  <a class="receiver" href="#radio" aria-label="Play radio music"><i></i><span>Play radio</span></a>
- </div>
-</div>
-<audio id="radio" src="essaouira.mp3" preload="none" loop controls aria-label="Essaouira soundtrack"></audio>
-<header id="profile"><a class="mark" href="#opening" aria-label="Rida El Bani home">REB<span>.</span></a>
+<div class="screen" aria-hidden="true"><video id="background" autoplay muted loop playsinline disablepictureinpicture tabindex="-1" poster="images/horizon.webp" src="horizon.mp4"></video></div>
+<button id="motion" type="button" aria-label="Pause background video" hidden>Ⅱ</button>
+<header id="top"><a class="mark" href="#top" aria-label="Rida El Bani home">REB<span>.</span></a>
 <nav aria-label="Portfolio"><a href="#work">Experience</a><a href="#films">Films</a><a href="#photos">Photos</a><a href="#training">Training</a><a href="#skills">Skills</a></nav></header>
 <main>
-<section class="hero">
-<div><small>Rabat, Morocco</small>
+<section class="hero" aria-label="Introduction">
+<div class="identity">
+<small><i></i> Rabat, Morocco &nbsp; / &nbsp; Camera department</small>
 <h1>Rida El Bani</h1>
 <p class="role">Camera trainee</p>
-<p>I’ve operated a Sony camera on location and switched three cameras live in the studio. I’m looking for a feature film crew to join as a trainee and can travel within Morocco by arrangement.</p>
-<div class="actions"><a class="watch" href="#films">View films ↓</a><a class="phone" href="tel:+212770735429">+212 770 735 429</a><a class="download" href="Rida-El-Bani-CV.pdf" download>Download CV ↓</a><a class="email" href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div></div>
-<figure><img fetchpriority="high" width="880" height="660" src="images/light.webp" alt="Window light falls on empty classroom desks"><figcaption>Window light <span>Photography · Rida El Bani</span></figcaption></figure>
+<div class="actions"><a class="download" href="Rida-El-Bani-CV.pdf" download>Download CV ↓</a><a class="watch" href="#films">View films ↘</a></div>
+<div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div>
+</div>
+<div class="reel"><a href="#work">Explore ↓</a><a href="#giza">The Book of the Dead &nbsp; / &nbsp; 3D sequence</a></div>
 </section>
-<section id="work"><h2><span>01</span>Camera &amp; production</h2>
+<section id="work"><h2><span>01</span>Camera &amp; production</h2><p class="intro">I’m looking to join a feature film crew as a camera trainee. I’m based in Rabat and can travel within Morocco by arrangement.</p>
 <div class="two">
 <article><small>Oct – Nov 2026</small><h3>L’ODJ Media</h3><b>Camera &amp; studio intern</b>
 <p>I operated a Sony camera on location for Al Alam and monitored studio interviews. For <i>Focus</i> and <i>Hadith fi Taalime</i>, I switched between three cameras live on a Datavideo HS-1300. I also edited interviews and cut teasers.</p></article>
@@ -79,7 +66,7 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <p>An experimental short produced by ISMAC.</p>
 <div class="player"><a class="play" href="https://youtu.be/200nx17f7HM" data-video="200nx17f7HM" aria-label="Play INNERUPT"><img width="480" height="360" src="https://i.ytimg.com/vi/200nx17f7HM/hqdefault.jpg" loading="lazy" alt=""><span>▶ Play film</span></a></div>
 <a class="external" href="https://youtu.be/200nx17f7HM" rel="noreferrer">Watch on YouTube ↗</a></article>
-<article><h3>The Book of the Dead</h3><b>3D sequence · ISMC, Ouarzazate</b>
+<article id="giza"><h3>The Book of the Dead</h3><b>3D sequence · ISMC, Ouarzazate</b>
 <p>I recreated a physical felucca prop in Blender for the Giza Plateau sequence in my graduation film.</p>
 <video controls playsinline preload="none" poster="images/giza.webp" width="960" height="540" src="giza.mp4" aria-label="Silent breakdown of the wireframe pyramids, clay and textured felucca, and sunset render"></video>
 <small class="external">Silent VFX breakdown · 13 s</small></article>
@@ -107,8 +94,8 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <article><h3>AL-WATAN CUP</h3><video controls playsinline preload="none" poster="images/cup.webp" width="848" height="478" src="stadium.mp4" aria-label="Camera move from outside the 3D stadium to the event space"></video><small class="external">Stadium previs · 13 s · Silent</small></article>
 <article><h3>SB17 Trophy</h3><video controls playsinline preload="none" poster="images/split.webp" width="960" height="540" src="trophy.mp4" aria-label="SB17 trophy and case rendered against light and dark backgrounds"></video><small class="external">Lighting study · 14 s · Silent</small></article></div></div>
 <div class="tools"><article><h3>Post-production</h3><p>Editing and colour grading in DaVinci Resolve and Premiere Pro. Photography in Lightroom and Photoshop. 3D and compositing in Blender, Maya and After Effects.</p><p>I also design and develop websites.</p></article>
-<article><div class="pair"><img src="images/real.webp" alt="The original radio from Essaouira" loading="lazy" width="1088" height="816"><img src="images/radio.webp" alt="My Blender model of the radio" loading="lazy" width="1000" height="690"></div><b>Sony ICF-P36 · Blender</b><p>I scanned a pocket radio I bought in Essaouira with my iPhone 8 and rebuilt it in 3D.</p><a href="essaouira.mp3">Listen to the soundtrack ↗</a></article></div></section>
+<article><div class="pair"><img src="images/real.webp" alt="The original radio from Essaouira" loading="lazy" width="1088" height="816"><img src="images/radio.webp" alt="My Blender model of the radio" loading="lazy" width="1000" height="690"></div><b>Sony ICF-P36 · Blender</b><p>I scanned a pocket radio I bought in Essaouira with my iPhone 8 and rebuilt it in 3D.</p></article></div></section>
 </main>
-<footer><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="tel:+212770735429">+212 770 735 429</a><a href="#opening">Back to top ↑</a></footer>
-<script src="player.js?v=4" defer></script>
+<footer><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="tel:+212770735429">+212 770 735 429</a><a href="#top">Back to top ↑</a></footer>
+<script src="player.js?v=6" defer></script>
 </body></html>
