@@ -159,20 +159,6 @@ nav a:nth-child(2){display:none}
 @media(max-width:450px){nav a:nth-child(2){display:none}}
 @media(max-width:350px){.bar{gap:4px;width:95%}nav{gap:9px}.controls{gap:3px}}
 
-/* Radio prologue */
-html.tuning-in{overflow:hidden;overscroll-behavior:none}
-#prologue{position:fixed;inset:0;isolation:isolate;overflow:hidden;z-index:100;background:radial-gradient(ellipse at 50% 32%,#22282b,#0b1015 49%,#030507 85%);color:#fff3df;text-align:center;transition:opacity .76s .62s}
-#prologue[hidden]{display:none}
-#prologue:before{content:"";position:absolute;inset:-20%;background:conic-gradient(from 151deg at 50% 0%,transparent,#ffda9924 24deg,#ffdfad0c 45deg,transparent 60deg);filter:blur(26px);animation:lamp 2.3s both}
-#prologue:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 55%,#030506ba 79%,#030506 96%)}
-#receiver{position:absolute;left:50%;top:51%;width:min(162vw,132vh,1300px);translate:-50% -50%;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 49% 48%,black 53%,transparent 100%);transition:transform 1.55s cubic-bezier(.6,0,.4,1)}
-#receiver img{display:block;filter:contrast(1.21) brightness(1.14);animation:approach 8s ease-out both}
-#dust{position:absolute;inset:0;mask-image:radial-gradient(ellipse,black,transparent 70%);pointer-events:none}
-#dust i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffda99;animation:floatDust 10s linear infinite}
-#openingLine,#transport{position:absolute;z-index:1;left:0;width:100%}
-#openingLine{top:12%;font:11px/1.5 monospace;letter-spacing:.24em;color:#edbb8b;animation:lamp 1.5s both}
-#openingLine p{color:#fff2df;font:normal clamp(25px,min(6.6vw,6vh),64px)/1.15 Georgia,serif;letter-spacing:-.038em;margin:1.6vh 0 0;text-shadow:0 2px 20px #0008}
-#transport{bottom:8%;display:grid;justify-items:center;gap:16px}
 #band{width:min(340px,72vw);height:22px;position:relative;background:repeating-linear-gradient(90deg,#f1dfc0a8 0 1px,transparent 1px 10%) center bottom/100% 15px no-repeat,repeating-linear-gradient(90deg,#f1dfc084 0 1px,transparent 1px 2%) center bottom/100% 7px no-repeat;mask-image:linear-gradient(90deg,transparent,black 25% 75%,transparent)}
 #band:after{content:"";position:absolute;left:29%;height:100%;width:2px;background:#ff6f42;box-shadow:0 0 9px #ff5423;transition:left .55s ease-in-out}
 #listen{display:flex;align-items:center;justify-content:center;gap:12px;background:#fce9cb;color:#17120f;padding:0 30px;height:52px;border-radius:30px;font:600 13px Arial;letter-spacing:.18em;text-transform:uppercase;transition:background .3s,box-shadow .3s}
@@ -181,11 +167,42 @@ html.tuning-in{overflow:hidden;overscroll-behavior:none}
 #issue{font:14px Arial;background:#0b1015;padding:10px}
 #issue button{text-decoration:underline;padding:8px}
 #prologue.live #band:after{left:68%}
-#prologue.live #receiver{transform:scale(1.85)}
+/* The light comes up before the receiver and the transport. */
+html.tuning-in{overflow:hidden;overscroll-behavior:none;background:black}
+#prologue{position:fixed;inset:0;isolation:isolate;overflow:hidden;z-index:100;background:#000;color:#fff3df;text-align:center;transition:opacity .85s 2.45s}
+#prologue[hidden]{display:none}
+#prologue:before,#prologue:after{content:"";position:absolute;inset:0;pointer-events:none;animation:illuminate 1.6s .68s both;transition:opacity .7s}
+#prologue:before{background:radial-gradient(ellipse at 50% 44%,#353436,#12171c 45%,#040609 78%,#010102)}
+#prologue:after{inset:-20%;background:conic-gradient(from 154deg at 50% 0%,transparent,#ffda991a 24deg,#ffdfad0c 45deg,transparent 55deg);filter:blur(32px);z-index:-1}
+#receiver{position:absolute;left:50%;top:48%;width:min(109vw,92vh,1020px);translate:-50% -50%;animation:drift 8s 3.2s ease-in-out infinite;transition:opacity .75s .46s,scale 1.28s cubic-bezier(.52,0,.5,1)}
+#receiver img{display:block;opacity:0}
+#prologue.ready #receiver img{animation:materialise 2.2s 1.18s both}
+#dust{position:absolute;inset:0;mask-image:radial-gradient(ellipse,black,transparent 74%);pointer-events:none;animation:illuminate 2s 1s both}
+#dust i{position:absolute;width:2px;height:2px;border-radius:50%;background:#ffda99;animation:floatDust 10s linear infinite}
+#openingLine,#transport,#credit{position:absolute;left:0;width:100%;z-index:1}
+#openingLine,#credit{font:11px/1.5 monospace;letter-spacing:.24em;color:#edbb8b}
+#openingLine{top:9%;opacity:0}#prologue.ready #openingLine{animation:illuminate 1.4s 1.65s both}
+#openingLine p,#credit p{color:#fff2df;font:normal clamp(25px,min(6.6vw,5.4vh),60px)/1.15 Georgia,serif;letter-spacing:-.038em;margin:1.1vh 0 0;text-shadow:0 2px 20px #0008}
+#transport{bottom:8%;display:grid;justify-items:center;gap:16px;visibility:hidden}
+#prologue.ready #transport{animation:offerPlay .8s 3.48s both}
+#credit{top:50%;translate:0 -50%;opacity:0;visibility:hidden}
+#credit p{font-style:italic}
+#prologue.live #credit{animation:present 2.15s 1s both}
+#prologue.live #openingLine,#prologue.live #transport{animation:depart .46s both}
+#prologue.live #transport{animation-delay:.36s}
+#prologue.live #receiver{opacity:0;scale:1.42}
 #prologue.live{opacity:0;pointer-events:none}
+@keyframes illuminate{from{opacity:0}to{opacity:1}}
+@keyframes materialise{0%{opacity:0;filter:brightness(0);transform:scale(.91)}36%{opacity:1;filter:brightness(.12)}100%{opacity:1;filter:brightness(1);transform:scale(1)}}
+@keyframes drift{0%,100%{transform:none}50%{transform:translateY(-1.3vh) rotate(-.65deg)}}
+@keyframes offerPlay{0%{opacity:0;visibility:hidden;transform:translateY(9px)}1%{visibility:visible}100%{visibility:visible;opacity:1;transform:none}}
+@keyframes present{0%,100%{opacity:0;visibility:hidden}27%,76%{opacity:1;visibility:visible}}
+@keyframes depart{from{opacity:1;visibility:visible}to{opacity:0;visibility:hidden}}
 @keyframes floatDust{to{transform:translate(45px,-18vh);opacity:0}}
-@keyframes lamp{from{opacity:0}to{opacity:1}}
-@keyframes approach{from{transform:scale(.84);opacity:0}24%{opacity:1}to{transform:scale(1)}}
-@media(orientation:portrait){#receiver{width:min(195vw,128vh)}#openingLine{top:16%}#transport{bottom:12%}}
-@media(max-height:500px){#openingLine{top:5%;font-size:9px}#openingLine p{font-size:22px}#transport{bottom:4%;gap:5px}#listen{height:40px}#band{height:15px}}
-@media(prefers-reduced-motion:reduce){#prologue *,#prologue:before,#band:after{animation:none;transition:none}#prologue{transition:none}#dust{display:none}}
+.booth{background:none;overflow:visible}
+.booth .pool{background:radial-gradient(ellipse at var(--lamp) 47%,#8bb6db21,transparent 64%);z-index:-1}
+.turntable{max-width:540px}
+.reactive .turntable:not(:hover){animation:drift 8s ease-in-out infinite}
+@media(orientation:portrait){#receiver{width:min(118vw,92vh)}#openingLine{top:16%}#transport{bottom:13%}}
+@media(max-height:630px) and (orientation:landscape){#openingLine{top:4%;font-size:9px}#openingLine p{font-size:22px}#transport{bottom:4%;gap:5px}#listen{height:40px}#band{height:15px}#receiver{width:84vh}}
+@media(prefers-reduced-motion:reduce){#prologue *,#prologue:before,#prologue:after,#band:after,#prologue.ready #receiver img,#prologue.ready #openingLine,#prologue.ready #transport,#prologue.live #credit,#prologue.live #openingLine,#prologue.live #transport{animation:none;transition:none}#prologue{transition:none}#dust{display:none}#receiver img,#openingLine{opacity:1}#transport{visibility:visible}}

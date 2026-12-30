@@ -54,7 +54,7 @@ function revealStory(){
     document.querySelector('#story').inert = false
     document.documentElement.classList.remove('tuning-in')
     sound.focus({preventScroll:true})
-  },reduced.matches ? 0 : 1400)
+  },reduced.matches ? 0 : 3320)
 }
 function audioProblem(){
   if (!opening || !pending) return
@@ -65,6 +65,16 @@ function audioProblem(){
   document.querySelector('#issue').hidden=false
 }
 if (intro) {
+  const receiver = document.querySelector('#receiver img')
+  function roll(){
+    intro.classList.add('ready')
+  }
+  if (receiver.complete) roll()
+  else {
+    receiver.addEventListener('load',roll,{once:true})
+    receiver.addEventListener('error',roll,{once:true})
+    setTimeout(roll,4500)
+  }
   const dust = document.querySelector('#dust')
   for(let i=0;i<64;i++){
     const speck=document.createElement('i')
@@ -214,11 +224,11 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
 },{rootMargin:'250px'}).observe(screenLayer)
 const sheet=new Image()
 sheet.onload=()=>{
- angles.style.backgroundImage='url("images/angles.webp")'
+ angles.style.backgroundImage='url("images/air-turn.webp")'
  $('.turntable').classList.add('loaded')
 }
 sheet.onerror=()=>{$('.scale').hidden=true;$('.tuning label').hidden=true}
-function loadAngles(){sheet.src='images/angles.webp'}
+function loadAngles(){sheet.src='images/air-turn.webp'}
 if('IntersectionObserver' in window)new IntersectionObserver(([e],obs)=>{
  if(e.isIntersecting){loadAngles();obs.disconnect()}
 },{rootMargin:'500px'}).observe(booth)
