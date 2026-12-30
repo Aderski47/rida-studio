@@ -130,7 +130,7 @@ body:has(dialog[open]){overflow:hidden}
 :root{background:#0a0b0b;--rule:#ffffff42;--accent:#ff8962}
 body{isolation:isolate}
 .screen,.screen:after{position:fixed;inset:0;pointer-events:none}
-.screen{z-index:-1;background:#090b0d url(images/horizon.webp) center/cover no-repeat;overflow:hidden}
+.screen{z-index:-1;background:#090b0d url(images/horizon.webp?v=9) center/cover no-repeat;overflow:hidden}
 .screen video{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;margin:0;aspect-ratio:auto}
 .screen:after{content:"";background:linear-gradient(180deg,#07090aaa 0%,#080a0e10 24%,#08090c18 39%,#07090bc9 78%,#06080be8),linear-gradient(90deg,#090e1266,transparent 85%)}
 .screen:before{content:"";position:absolute;inset:0;z-index:1;background:#080a0d;opacity:var(--dim,.05)}

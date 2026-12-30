@@ -56,6 +56,7 @@ viewer.ontouchend=e=>{
 const $=sel=>document.querySelector(sel)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const compact=matchMedia('(max-width: 800px), (pointer: coarse)')
+const portrait=matchMedia('(orientation: portrait)')
 const screenLayer=$('.screen'), toggle=$('#motion'), booth=$('.booth'), dial=$('#dial'), set=$('.set')
 const angles=$('#angles'), stage=$('#studio')
 let moving=!reduced.matches, media, useImage=false
@@ -79,7 +80,7 @@ function runBackground(){
   pic.alt=''
   pic.className='moving'
   pic.onload=()=>pic.classList.add('ready')
-  pic.src='images/horizon-mobile.webp'
+  pic.src=portrait.matches?'images/horizon-mobile.webp?v=9':'images/horizon-wide.webp?v=9'
   screenLayer.append(pic)
   return
  }
@@ -91,10 +92,10 @@ function runBackground(){
  vid.className='moving'
  vid.onplaying=()=>vid.classList.add('ready')
  vid.onpause=vid.onerror=()=>fallback(vid)
- vid.src='horizon.mp4'
+ vid.src='horizon.mp4?v=9'
  screenLayer.append(vid)
  vid.play().catch(()=>fallback(vid))
- setTimeout(()=>{if(media===vid&&!vid.classList.contains('ready'))fallback(vid)},4000)
+ setTimeout(()=>{if(media===vid&&!vid.classList.contains('ready'))fallback(vid)},10000)
 }
 const sheet=new Image()
 sheet.onload=()=>{
@@ -149,6 +150,7 @@ function update(){
  paint()
 }
 toggle.onclick=()=>{moving=!moving;update()}
+portrait.addEventListener('change',()=>{if(media&&media.tagName==='IMG'){stopBackground();runBackground()}})
 reduced.addEventListener('change',()=>{moving=!reduced.matches;update()})
 document.addEventListener('visibilitychange',runBackground)
 addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(paint)}},{passive:true})
