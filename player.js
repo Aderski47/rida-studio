@@ -1,8 +1,7 @@
 // Keep one soundtrack independent of the scrolling hero and motion preference.
 const music = document.querySelector('#soundtrack')
 const sound = document.querySelector('#sound')
-let wantsMusic = true, playing = false, failed = false
-try { wantsMusic = localStorage.getItem('reb.music') !== 'off' } catch {}
+let playing = false, failed = false
 function soundState(){
   const on = playing && !music.paused && !music.error
   const seconds = Math.floor(music.currentTime || 0)
@@ -12,8 +11,7 @@ function soundState(){
   sound.title = on ? 'Pause background music' : 'Play background music'
   sound.setAttribute('aria-label',sound.title)
 }
-async function startMusic(manual = false){
-  if (!wantsMusic || (!manual && !music.paused)) return
+async function startMusic(){
   failed = false
   if (music.error) music.load()
   music.muted = false
@@ -22,7 +20,8 @@ async function startMusic(manual = false){
     playing = !music.paused
   } catch (error) {
     if (error?.name === 'AbortError') return
-    failed = manual || (error && error.name !== 'NotAllowedError')
+    failed = true
+    audioProblem()
     if (failed) music.controls = true
   }
   soundState()
@@ -37,20 +36,58 @@ for (const name of ['pause','waiting','error']) music.addEventListener(name,()=>
 music.addEventListener('timeupdate',soundState)
 sound.hidden = false
 sound.addEventListener('click',()=>{
-  wantsMusic = !playing || music.paused || !!music.error
-  try { localStorage.setItem('reb.music',wantsMusic ? 'on' : 'off') } catch {}
-  if (wantsMusic) startMusic(true)
+  if (!playing || music.paused || music.error) startMusic()
   else { playing=false; music.pause() }
   soundState()
 })
-function unlockMusic(event){
-  if (sound.contains(event.target) || event.target===music || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
-  startMusic()
+const intro = document.querySelector('#prologue')
+const listen = document.querySelector('#listen')
+let opening = !!intro, pending = false, loadTimer
+function revealStory(){
+  if (!opening || !pending) return
+  opening = false
+  clearTimeout(loadTimer)
+  intro.classList.add('live')
+  runBackground()
+  setTimeout(()=>{
+    intro.remove()
+    document.querySelector('#story').inert = false
+    document.documentElement.classList.remove('tuning-in')
+    sound.focus({preventScroll:true})
+  },reduced.matches ? 0 : 1400)
 }
-for (const type of ['click','touchend','keydown']) document.addEventListener(type,unlockMusic,{passive:true})
-window.addEventListener('pageshow',()=>startMusic())
+function audioProblem(){
+  if (!opening || !pending) return
+  clearTimeout(loadTimer)
+  pending=false
+  music.pause()
+  listen.textContent='Retry'
+  document.querySelector('#issue').hidden=false
+}
+if (intro) {
+  const dust = document.querySelector('#dust')
+  for(let i=0;i<64;i++){
+    const speck=document.createElement('i')
+    speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*110+'%;opacity:'+Math.random()*.56+';animation-delay:-'+Math.random()*10+'s'
+    dust.append(speck)
+  }
+  listen.addEventListener('click',()=>{
+    if (pending || !opening) return
+    pending=true
+    listen.textContent='Tuning…'
+    document.querySelector('#issue').hidden=true
+    loadTimer=setTimeout(audioProblem,10000)
+    startMusic()
+  })
+  music.addEventListener('playing',revealStory)
+  music.addEventListener('error',audioProblem)
+  document.querySelector('#silent').onclick=()=>{
+    music.pause()
+    pending=true
+    revealStory()
+  }
+}
 soundState()
-startMusic()
 
 // Lower the bed during an embedded film. The silent 3D clips need no change.
 const filmOrigin='https://www.youtube-nocookie.com'
@@ -145,7 +182,7 @@ function fallback(v){
  runBackground()
 }
 function runBackground(){
- if(!moving||document.hidden||!inView){stopBackground();return}
+ if(opening||!moving||document.hidden||!inView){stopBackground();return}
  if(media)return
  if(compact.matches||useImage||navigator.maxTouchPoints>0){
   const pic=new Image()
