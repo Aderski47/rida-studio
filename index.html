@@ -19,13 +19,30 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 </head>
 <body id="top">
+<section id="prologue" hidden role="dialog" aria-modal="true" aria-labelledby="openingTitle">
+  <div id="receiver"><img src="images/station.webp" width="1200" height="900" fetchpriority="high" alt="A pocket radio on a wooden stool in a pool of light"></div>
+  <div id="dust" aria-hidden="true"></div>
+  <div id="openingLine">ESSAOUIRA · MOROCCO<p id="openingTitle">It started with a <em>radio.</em></p></div>
+  <div id="transport">
+    <div id="band" aria-hidden="true"></div>
+    <button id="listen" type="button" aria-label="Play music and enter portfolio">Play</button>
+    <div id="issue" role="status" hidden>Sound unavailable. <button id="silent" type="button">Enter without sound</button></div>
+  </div>
+</section>
+<script>
+document.documentElement.classList.add('tuning-in')
+document.querySelector('#prologue').hidden=false
+</script>
+<div id="story">
+<script>document.querySelector('#story').inert=true</script>
+
 <a class="skip" href="#films">Skip to films</a>
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Rida El Bani home">REB<span>.</span></a>
@@ -93,4 +110,5 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <footer id="contact"><div class="wrap"><h2><span>06</span>Contact</h2>
 <p class="intro">I’m based in Rabat and can travel within Morocco by arrangement. Call or email me about camera trainee opportunities.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a><a href="#top">Back to top ↑</a></div></div></footer>
-<script src="player.js?v=13" defer></script></body></html>
+</div>
+<script src="player.js?v=14" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
