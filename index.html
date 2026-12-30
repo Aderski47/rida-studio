@@ -30,9 +30,9 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <header><div class="wrap bar">
 <a class="brand" href="#top" aria-label="Rida El Bani home">REB<span>.</span></a>
 <nav aria-label="Portfolio"><a href="#films">Films</a><a href="#work">Experience</a><a href="#photos">Photos</a><a href="#training">Training</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
-<div class="controls"><button id="sound" hidden type="button" aria-label="Background music" aria-pressed="false"><i aria-hidden="true">♫</i> <span>Off</span></button>
+<div class="controls"><button id="sound" hidden type="button" aria-label="Background music" aria-pressed="false"><i aria-hidden="true">♫</i> <span>Play</span></button>
 <button id="motion" type="button" hidden>Pause motion</button></div></div></header>
-<audio id="soundtrack" loop preload="none" src="essaouira.mp3"></audio>
+<audio id="soundtrack" loop preload="auto" controls src="essaouira.mp3?v=13"></audio>
 <main>
 <section class="hero" aria-label="Introduction">
 <div class="screen" aria-hidden="true"></div>
@@ -93,4 +93,4 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 <footer id="contact"><div class="wrap"><h2><span>06</span>Contact</h2>
 <p class="intro">I’m based in Rabat and can travel within Morocco by arrangement. Call or email me about camera trainee opportunities.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a><a href="#top">Back to top ↑</a></div></div></footer>
-<script src="player.js?v=12" defer></script></body></html>
+<script src="player.js?v=13" defer></script></body></html>
