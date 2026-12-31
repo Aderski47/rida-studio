@@ -20,7 +20,7 @@
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="voice.mp3" as="fetch" crossorigin><link rel="preload" href="static.mp3" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=21">
+<link rel="preload" href="carriage.mp3" as="fetch" crossorigin><link rel="preload" href="static.mp3" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=22">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
@@ -28,9 +28,9 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 </head>
 <body id="top">
 <section id="prologue" hidden role="dialog" aria-modal="true" aria-labelledby="openingTitle">
-  <div id="receiver"><img src="images/receiver.webp" width="1800" height="1200" fetchpriority="high" alt="A pocket radio floating in the dark"><video id="probe" muted playsinline preload="auto" aria-hidden="true" src="probe.mp4"></video></div>
+  <div id="receiver"><img src="images/receiver.webp" width="1800" height="1200" fetchpriority="high" alt="A pocket radio floating in the dark"><i class="cursor" aria-hidden="true"></i><video id="probe" muted playsinline preload="auto" aria-hidden="true" src="probe.mp4"></video></div>
 
-  <div id="inserts" aria-hidden="true"><div id="scaleShot"><i></i></div><div id="wheelShot"></div><div id="readout"><span id="mhz">96.0</span> FM</div></div>
+  <div id="inserts" aria-hidden="true"><div id="wheelShot"></div><div id="readout"><span id="mhz">96.0</span> FM</div></div>
   <div id="openingLine">ESSAOUIRA · MOROCCO<p id="openingTitle">It started with a <em>radio.</em></p></div>
   <div id="reel" aria-hidden="true">
     <div class="frames"></div>
@@ -42,6 +42,11 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 </svg></div>
     <div class="matte top"></div><div class="matte bottom"></div>
     <div class="stamp">REB <output></output></div>
+  </div>
+  <div id="review" role="group" aria-label="Montage controls" hidden>
+    <button type="button" id="backFrame" aria-label="Previous photograph">←</button>
+    <button type="button" id="hold">Hold</button>
+    <button type="button" id="nextFrame" aria-label="Next photograph">→</button>
   </div>
   <button type="button" id="skipReel" hidden>Skip intro ↗</button>
   <div id="transport">
@@ -144,4 +149,4 @@ document.querySelector('#prologue').hidden=false
 <p class="intro">I’m based in Rabat and can travel within Morocco by arrangement. Call or email me about camera trainee opportunities.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a><a href="#top">Back to top ↑</a></div></div></footer>
 </div>
-<script src="player.js?v=21" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
+<script src="player.js?v=22" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
