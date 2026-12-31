@@ -231,14 +231,12 @@ function revealStory(){
       })
       typed=count
     }
-    // Punch in on the snare, relax for the signature, then snap fully shut.
-    const pulse=(at,duration)=>ease((time-at)/duration)
-    const base=.32-.22*pulse(2.17,.36)+.12*pulse(3.28,.13)+.1*pulse(4.6,.14)
-      -.16*pulse(5.55,.19)+.13*pulse(6.17,.13)+.11*pulse(6.6,.12)
-      -.18*pulse(7.11,.16)+.12*pulse(7.43,.12)+.1*pulse(7.83,.14)
-      -.23*pulse(8.66,.25)+.17*pulse(9.91,.17)+.18*pulse(10.33,.14)
-    const close=base+(1-base)*pulse(10.61,.32)
-    reel.style.setProperty('--close',close.toFixed(4))
+    // One continuous move independent of the cuts. Ease in from the full
+    // photograph and settle into black just before the title moves left.
+    const start=cuts[0][0],end=10.93
+    const progress=Math.max(0,Math.min(1,(time-start)/(end-start)))
+    const close=ease(progress**1.65)
+    reel.style.setProperty('--close',close.toFixed(5))
     if(time>=10.33)intro.classList.add('closing')
   }
   let last=-1

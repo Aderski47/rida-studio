@@ -14,8 +14,10 @@ img,video,iframe{width:100%;height:auto;display:block;border:0}
 header{background:#0a0c0ef7;position:sticky;top:0;z-index:8;border-bottom:1px solid #ffffff1f}
 .bar,nav,.contact,.actions,figcaption{display:flex;align-items:center;gap:24px}
 .bar{justify-content:space-between;min-height:66px}
-.brand{font:32px/1 Display,sans-serif}
-.brand span,h2 span,.role,article b,figcaption span,.external{color:var(--accent)}
+.brand{flex:none;width:clamp(99px,9.8vw,148px);justify-content:center;color:var(--accent)}
+.wordmark{display:block;width:100%;height:auto;overflow:visible;stroke-width:6.3;transform:rotate(-5deg);filter:drop-shadow(0 1px 3px #0009);transition:color .25s}
+.brand:hover,.brand:focus-visible{color:var(--paper)}
+h2 span,.role,article b,figcaption span,.external{color:var(--accent)}
 nav,#motion,.actions,.contact{font-size:15px;font-weight:600}
 .bar a,.contact a,.actions a,#motion,.external{display:inline-flex;align-items:center;min-height:44px}
 #motion{font:13px monospace}
@@ -98,7 +100,7 @@ nav{gap:14px;font-size:14px}
 .wrap{width:90%}
 .bar{min-height:56px;gap:10px}
 nav a:nth-child(n+3):nth-child(-n+5){display:none}
-.brand{font-size:26px}
+.brand{width:clamp(74px,19vw,101px)}
 nav,#motion{font-size:13px}
 #motion{padding:0}
 .two,.three,.facts{grid-template-columns:minmax(0,1fr)}
@@ -257,9 +259,7 @@ h1{white-space:nowrap}
 .role{font:500 clamp(22px,2.3vw,36px)/1.2 "DM Sans",Arial,sans-serif;color:var(--paper);letter-spacing:-.03em}
 @media(max-width:760px){:root{--mast:56px}h1{font-size:20vw}}
 @media(prefers-reduced-motion:no-preference){
- .arriving:before,.arriving:after{content:"";position:fixed;left:0;right:0;height:calc(50% + 1px);z-index:99;background:black;pointer-events:none;animation:openFrame .91s cubic-bezier(.55,.03,.17,1) both}
- .arriving:before{top:0;transform-origin:top}
- .arriving:after{bottom:0;transform-origin:bottom}
+ .arriving:before{content:"";position:fixed;inset:0;z-index:99;background:#000;pointer-events:none;animation:dissolve .85s .06s ease-in-out both}
  .arriving .screen{animation:land 2.45s cubic-bezier(.16,.68,.26,1) both}
  .arriving .screen:after{animation:shade 1.32s .28s both}
  .arriving .identity>*,.arriving header{animation:settle .86s var(--cue,1.14s) cubic-bezier(.2,.68,.26,1) backwards}
@@ -269,7 +269,7 @@ h1{white-space:nowrap}
  .arriving .actions{--cue:1.02s}
  .arriving header{--cue:1.22s}
  .arriving .identity>*:focus-within,.arriving header:has(:focus-visible){animation:none}
- @keyframes openFrame{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+ @keyframes dissolve{from{opacity:1}to{opacity:0}}
  @keyframes land{from{transform:scale(1.065);opacity:.45}to{transform:none;opacity:1}}
  @keyframes shade{from{opacity:.32}to{opacity:1}}
  @keyframes settle{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
@@ -431,7 +431,7 @@ header.solid{background:none}
 #reel .stamp{pointer-events:none}
 /* Match the ridge in the three exposures and let the moving mattes do the cutting. */
 #reel .frames img{object-position:50% 35%;animation:none}
-#reel .frames img.contrail{object-position:50% 67%;transform:translateY(-12%)}
+#reel .frames img.contrail{object-position:50% 67%;transform:translateY(-6%) scale(1.14)}
 #reel .frames img.sunbreak{object-position:50% 37%}
 #reel[data-phase=inspect] .frames img{transform:none;object-position:center}
 #reel .matte{background:#000}
@@ -454,3 +454,11 @@ header.solid{background:none}
 .identity .role{max-width:38ch;line-height:1.3;text-wrap:balance}
 .identity small{line-height:1.6;text-wrap:balance}
 @media(max-width:760px){.identity .role{font-size:clamp(18px,5vw,24px);max-width:26ch}.identity small{max-width:34ch}.identity h1{font-size:min(26vw,142px)}}
+
+@media(min-width:881px) and (max-width:1100px){nav{gap:13px;font-size:14px}.bar{gap:10px}}
+@media(max-width:520px){nav a:nth-child(2){display:none}}
+@media(max-width:380px){.brand{width:68px}.controls{gap:2px}.bar{gap:4px}}
+@media(prefers-reduced-motion:no-preference){
+ #reel[data-phase=inspect] .matte{transition:transform .3s ease}
+ #prologue.held #reel .matte{transform:scaleY(0)}
+}
