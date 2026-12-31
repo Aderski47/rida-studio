@@ -462,3 +462,38 @@ header.solid{background:none}
  #reel[data-phase=inspect] .matte{transition:transform .3s ease}
  #prologue.held #reel .matte{transform:scaleY(0)}
 }
+
+@media(max-width:540px){.identity .actions{gap:4px 15px;font-size:14px}.identity .actions a{min-height:44px}}
+/* Printing directly from the browser also works before the radio is started. */
+@page{size:A4;margin:14mm}
+@media print{
+ :root,html.tuning-in,body,#story{color:#161719;background:white;overflow:visible;height:auto;font:10pt/1.33 Arial,sans-serif;--accent:#ac351a;--paper:#151515}
+ *,*:before,*:after{animation:none!important;transition:none!important;text-shadow:none!important;box-shadow:none!important;filter:none!important}
+ #prologue,#interference,.screen,header,.actions,.credit,.player,.stills,.external,.skip,.booth,.collections,.gallery figcaption span,.series p,dialog,.arriving:before,body>h1,#series1,#series2,#soundtrack{display:none!important}
+ .wrap,section.wrap,.identity,.hero,footer{width:100%;min-height:0;overflow:visible;padding:0;margin:0}
+ .identity h1{font-size:46pt;visibility:visible!important;margin:2mm 0 7mm}
+ .identity h1 .autograph{top:18%;left:110%;width:105%}
+ .identity .role{font-size:14pt;max-width:none}
+ p,article p,.study p,.facts p,.pitch,small,figcaption,.identity small,.contact a,.three p{color:#232323;font-size:10pt;max-width:none;line-height:1.32;margin:1mm 0}
+ article b,.contact,footer .contact{font-size:10pt}
+ .contact a{min-height:0;text-decoration:none}
+ .contact:after{content:'ridaelbani.pages.dev';font-size:10pt}
+ h2{font-size:21pt;margin:4mm 0 1mm;gap:3mm}
+ h3,.three h3{font-size:12pt;margin:1mm 0}
+ .two,.three,.facts,.study{grid-template-columns:1fr 1fr;gap:5mm;margin:0;padding:0}
+ .study{grid-template-columns:22mm 1fr}
+ .study p{display:inline}
+ .study b{margin-right:2mm}
+ #photos{break-before:page}
+ #series0{display:block!important}
+ .gallery{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+ .gallery figure{display:none}
+ .gallery figure:nth-child(3),.gallery figure:nth-child(4){display:block}
+ .gallery img{aspect-ratio:4/3!important;object-fit:contain}
+ .gallery figcaption{font-size:9pt}
+ #studio{display:block}
+ #switchco .three{grid-template-columns:repeat(3,1fr);gap:4mm}
+ #switchco video{width:100%;height:auto}
+ article,.study,footer{break-inside:avoid}
+ footer .intro{margin:0}
+}
