@@ -73,6 +73,7 @@ function enterPortfolio(){
   if(raf)cancelAnimationFrame(raf)
   clearTimeout(watchdog)
   intro.remove()
+  runBackground()
   document.querySelector('#story').inert=false
   document.documentElement.classList.remove('tuning-in')
   sound.focus({preventScroll:true})
@@ -81,7 +82,6 @@ function revealStory(){
   if(!opening || !pending)return
   opening=false
   clearTimeout(loadTimer)
-  runBackground()
   if(reduced.matches || music.paused || !reel){enterPortfolio();return}
   intro.classList.add('live')
   skip.hidden=false
@@ -106,14 +106,13 @@ function revealStory(){
     const close=.26*Math.min(1,time/3.58)+.74*ramp*ramp*(3-2*ramp)
     reel.style.setProperty('--close',close.toFixed(4))
     if(time>=3.56)intro.classList.add('closing')
-    if(time>=4.46)intro.classList.add('out')
   }
   let last=-1
   const start=performance.now()
   function edit(){
     if(finished)return
     const time=music.currentTime
-    if(reduced.matches || music.paused || time>=5.09 || performance.now()-start>6400){enterPortfolio();return}
+    if(reduced.matches || music.paused || performance.now()-start>6400){enterPortfolio();return}
     let i=cuts.length-1
     while(i>=0 && time<cuts[i][0])i--
     if(i>=0 && last!==i){
@@ -126,6 +125,14 @@ function revealStory(){
       counter.textContent=String(i+1).padStart(2,'0')+' / 11'
     }
     typeAndClose(time)
+    // Hand off at full black. The entrance keeps its own clock if audio buffers.
+    if(time>=4.42){
+      const story=document.querySelector('#story')
+      story.classList.add('arriving')
+      setTimeout(()=>story.classList.remove('arriving'),2600)
+      enterPortfolio()
+      return
+    }
     raf=requestAnimationFrame(edit)
   }
   watchdog=setTimeout(enterPortfolio,6800)
@@ -289,7 +296,7 @@ function fallback(v){
  runBackground()
 }
 function runBackground(){
- if(opening||!moving||document.hidden||!inView){stopBackground();return}
+ if((intro&&!finished)||!moving||document.hidden||!inView){stopBackground();return}
  if(media)return
  if(compact.matches||useImage||navigator.maxTouchPoints>0){
   const pic=new Image()
@@ -361,3 +368,9 @@ portrait.addEventListener('change',()=>{if(media&&media.tagName==='IMG'){stopBac
 reduced.addEventListener('change',()=>{moving=!reduced.matches;update()})
 document.addEventListener('visibilitychange',runBackground)
 update()
+
+// Keep the navigation legible as the film scrolls away.
+const masthead=document.querySelector('header')
+function shadeHeader(){masthead.classList.toggle('solid',window.scrollY>32)}
+window.addEventListener('scroll',shadeHeader,{passive:true})
+shadeHeader()

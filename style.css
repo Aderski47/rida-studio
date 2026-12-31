@@ -19,7 +19,7 @@ header{background:#0a0c0ef7;position:sticky;top:0;z-index:8;border-bottom:1px so
 nav,#motion,.actions,.contact{font-size:15px;font-weight:600}
 .bar a,.contact a,.actions a,#motion,.external{display:inline-flex;align-items:center;min-height:44px}
 #motion{font:13px monospace}
-.hero{isolation:isolate;position:relative;border-bottom:1px solid var(--line)}
+.hero{isolation:isolate;position:relative;border-bottom:0}
 .screen,.screen:after{position:absolute;inset:0;pointer-events:none}
 .screen{background:#141617 url(images/horizon.webp?v=9) center/cover no-repeat;z-index:-1;overflow:hidden}
 .screen:after{content:"";background:linear-gradient(90deg,#05070afb,#05070ad9 32%,#05070a00 82%),linear-gradient(0deg,#090b0ef2,transparent 54%)}
@@ -66,7 +66,7 @@ dialog form{text-align:right}
 dialog div{display:flex;justify-content:space-between;align-items:center;font:13px monospace}
 dialog button{cursor:pointer;min-height:50px;padding:12px 20px;color:var(--accent);background:none;border:0;font:bold 17px Arial}
 body:has(dialog[open]){overflow:hidden}
-.screen .moving{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;opacity:0;transition:opacity .4s}
+.screen .moving{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;opacity:0;transition:opacity 1.1s}
 .screen .moving.ready{opacity:1}
 .screen video::-webkit-media-controls,.screen video::-webkit-media-controls-start-playback-button{display:none!important}
 #angles{position:absolute;inset:0;background-repeat:no-repeat;background-size:500% 300%;opacity:0}
@@ -207,7 +207,6 @@ dialog img{min-height:0}
 /* Radio to contact print to the opening frame. */
 #reel{display:none;position:absolute;inset:0;z-index:4;background:#0a0c0e;isolation:isolate}
 #prologue.live{pointer-events:auto;opacity:1;transition:opacity .61s}
-#prologue.live.out{opacity:0;pointer-events:none}
 #prologue.live #reel[data-phase]{display:grid;place-items:center}
 #reel .frames,#reel .frames img,#reel:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #reel:after{content:"";pointer-events:none;background:linear-gradient(#06070960,transparent 18% 76%,#06070990)}
@@ -252,3 +251,33 @@ article p,.study p{color:#d3d6d8}
 @media(max-width:840px){nav{gap:11px}.bar{gap:11px}}
 @media(max-width:760px){.role{font-size:clamp(30px,8vw,44px)}.identity small{font-size:11px}.pitch{font-size:17px}h1{font-size:19vw}}
 @media(max-width:370px){.identity small{max-width:30ch;line-height:1.6}.bar{gap:5px}.actions a{padding-inline:8px}}
+
+/* Carry the last frame of the reel into the first shot. */
+:root{--mast:66px}
+header{margin-bottom:calc(-1 * var(--mast));border:0;background:linear-gradient(#05070ae6,transparent);transition:background-color .36s}
+header.solid{background-color:#0a0c0ef7}
+.identity{min-height:100svh;padding-top:calc(var(--mast) + clamp(30px,6svh,90px));padding-bottom:clamp(64px,8svh,106px)}
+.hero{overflow:clip}
+.screen:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 74%,#0a0c0e)}
+h1{white-space:nowrap}
+h1 em{display:inline-block;color:var(--accent);font:italic .56em/1 Georgia,"Times New Roman",serif;letter-spacing:-.055em;transform:rotate(-5deg);vertical-align:.12em}
+.role{font:500 clamp(22px,2.3vw,36px)/1.2 "DM Sans",Arial,sans-serif;color:var(--paper);letter-spacing:-.03em}
+@media(max-width:760px){:root{--mast:56px}h1{font-size:20vw}}
+@media(prefers-reduced-motion:no-preference){
+ .arriving:before,.arriving:after{content:"";position:fixed;left:0;right:0;height:calc(50% + 1px);z-index:99;background:black;pointer-events:none;animation:openFrame 1.42s cubic-bezier(.55,.03,.17,1) both}
+ .arriving:before{top:0;transform-origin:top}
+ .arriving:after{bottom:0;transform-origin:bottom}
+ .arriving .screen{animation:land 2.45s cubic-bezier(.16,.68,.26,1) both}
+ .arriving .screen:after{animation:shade 1.32s .28s both}
+ .arriving .identity>*,.arriving header{animation:settle .86s var(--cue,1.14s) cubic-bezier(.2,.68,.26,1) backwards}
+ .arriving h1{--cue:.56s}
+ .arriving .role{--cue:.72s}
+ .arriving .identity small,.arriving .pitch{--cue:.88s}
+ .arriving .actions{--cue:1.02s}
+ .arriving header{--cue:1.22s}
+ .arriving .identity>*:focus-within,.arriving header:has(:focus-visible){animation:none}
+ @keyframes openFrame{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+ @keyframes land{from{transform:scale(1.065);opacity:.45}to{transform:none;opacity:1}}
+ @keyframes shade{from{opacity:.32}to{opacity:1}}
+ @keyframes settle{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+}
