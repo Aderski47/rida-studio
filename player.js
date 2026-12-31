@@ -305,7 +305,7 @@ function revealStory(){
     const phase=i===cuts.length-1?'end':cuts[i][0]>=strikes[0]?'type':'still'
     reel.dataset.phase=held?'inspect':phase
     reel.dataset.direction=['left','right','push'][i%3]
-    counter.textContent=String(i+1).padStart(2,'0')+' / '+cuts.length
+    counter.textContent=String(i+1).padStart(2,'0')+' // '+cuts.length
   }
   function inspect(step){
     if(last<0||finished||intro.classList.contains('closing'))return
