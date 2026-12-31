@@ -181,7 +181,7 @@ viewer.addEventListener('close',()=>{
  const box=shot.getBoundingClientRect()
  if(box.bottom<70||box.top>innerHeight)shot.scrollIntoView({block:'center'})
 })
-const arrows=viewer.querySelectorAll('div button')
+const arrows=viewer.querySelectorAll(':scope > div > button')
 arrows[0].onclick=()=>showShot(current-1)
 arrows[1].onclick=()=>showShot(current+1)
 viewer.onkeydown=e=>{
