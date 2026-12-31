@@ -11,7 +11,75 @@ function soundState(){
   sound.title = on ? 'Pause background music' : 'Play background music'
   sound.setAttribute('aria-label',sound.title)
 }
-async function startMusic(){
+// Keep the music element independent of the optional Web Audio mix.
+let desk, voice, hiss, onAir, noise, filmPlaying=false, restoreMix, enabled=false
+const channelNames=['films','work','photos','training','skills','contact']
+function prepareRadio(){
+  if(!desk){
+    try{
+      desk=new (window.AudioContext||window.webkitAudioContext)()
+      const load=url=>fetch(url).then(r=>r.arrayBuffer()).then(b=>desk.decodeAudioData(b))
+      load('voice.mp3').then(b=>voice=b).catch(()=>{})
+      load('static.mp3').then(b=>hiss=b).catch(()=>{})
+    }catch{return}
+  }
+  if(desk.state==='suspended')desk.resume().catch(()=>{})
+}
+function sample(buffer,offset,length,level){
+  if(!buffer||desk.state!=='running'||music.paused||filmPlaying||document.hidden)return
+  const src=desk.createBufferSource(),gain=desk.createGain(),now=desk.currentTime
+  src.buffer=buffer
+  src.connect(gain).connect(desk.destination)
+  gain.gain.setValueAtTime(0,now)
+  gain.gain.linearRampToValueAtTime(level,now+.025)
+  gain.gain.setValueAtTime(level,now+length-.08)
+  gain.gain.linearRampToValueAtTime(0,now+length)
+  src.start(now,offset,length)
+  return src
+}
+function level(){
+  const vol=filmPlaying?.065:onAir?.19:.85
+  clearInterval(restoreMix)
+  restoreMix=setInterval(()=>{
+    let d=vol-music.volume
+    if(Math.abs(d)<.04){clearInterval(restoreMix);music.volume=vol}
+    else music.volume+=d*.24
+  },28)
+}
+function silence(){
+  onAir?.stop();noise?.stop();noise=onAir=null
+  level()
+}
+function retune(){
+  noise?.stop()
+  noise=sample(hiss,Math.random()*1.5,.29,.27)
+}
+function speak(i){
+  if(!enabled||filmPlaying||music.paused||document.hidden)return
+  onAir?.stop()
+  const clip=sample(voice,i*3,2.72,.94)
+  onAir=clip
+  if(clip)clip.onended=()=>{if(clip===onAir){onAir=null;level()}}
+  level()
+}
+function filmMix(state){
+  filmPlaying=state
+  if(state)silence()
+  else level()
+}
+music.addEventListener('pause',silence)
+music.addEventListener('waiting',silence)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+let nextLine=0,probeStarted=false
+function broadcast(t){
+  const times=[.42,4.55,9.55]
+  if(t>=times[nextLine]){
+    if(t-times[nextLine]<.5)speak(nextLine)
+    nextLine++
+  }
+}
+async function startMusic(auto=false){
+  prepareRadio()
   failed = false
   if (music.error) music.load()
   music.muted = false
@@ -19,6 +87,12 @@ async function startMusic(){
     await music.play()
     playing = !music.paused
   } catch (error) {
+    if (auto && opening && error?.name==='NotAllowedError'){
+      clearTimeout(loadTimer)
+      pending=false
+      listen.textContent='Play'
+      return
+    }
     if (error?.name === 'AbortError') return
     failed = true
     audioProblem()
@@ -45,14 +119,67 @@ const listen = document.querySelector('#listen')
 let opening = !!intro, pending = false, loadTimer
 // In points in seconds, measured from the radio's first audio sample.
 const cuts=[
-  [.10,'haze',50],[.59,'mooring',30],[.79,'gulls',55],
-  [1.04,'facade',54],[1.24,'roofline',50],[1.64,'reflection',50],
-  [2.16,'trees',45],[2.32,'atheer',53],[2.48,'dialogue',36],
-  [2.66,'sunbreak',68],[3.21,'silhouette',53]
+  [1.52,'haze',50],[2.14,'contrail',60],[2.46,'storm',55],
+  [2.86,'roofline',50],[3.3,'sunbreak',68],[3.7,'cliff',45],
+  [4.64,'aground',48],[4.96,'mooring',30],[5.2,'reflection',50],
+  [5.58,'gulls',55],[5.9,'facade',54],[6.2,'split',50],
+  [6.36,'trees',45],[7.14,'atheer',53],[7.34,'dialogue',36],
+  [7.46,'lone',50],[7.86,'sunbreak',68],[8.7,'silhouette',53]
 ]
 const reel=document.querySelector('#reel')
 const skip=document.querySelector('#skipReel')
 let finished=false, raf, watchdog
+// The dial can be scrubbed before audio permission and during the two inserts.
+let frequency=96, insert=0, touchedAt=-1, lastBurst=-1
+function tune(n,steps=0){
+  if(insert!==n){insert=n;intro.dataset.insert=n}
+  frequency=Math.min(108,Math.max(88,frequency+steps))
+  intro.style.setProperty('--rotation',((frequency-96)*14)+'deg')
+  intro.style.setProperty('--needle',(90-(frequency-88)*4)+'%')
+  document.querySelector('#mhz').textContent=frequency.toFixed(1)
+}
+function tuneBy(delta){
+  if(finished||probeStarted||reduced.matches)return
+  const t=performance.now()
+  touchedAt=t
+  tune(delta>0?2:1,Math.sign(delta)*Math.min(1.5,Math.abs(delta)/80))
+  if(t-lastBurst>180){retune();lastBurst=t}
+}
+function startReceiver(auto){
+  if(pending||!opening||finished)return
+  pending=true
+  prepareRadio()
+  listen.textContent='Tuning…'
+  document.querySelector('#issue').hidden=true
+  loadTimer=setTimeout(audioProblem,10000)
+  startMusic(auto)
+}
+let autoTried=false,travel=0,unveiled=false
+function autoTune(){
+  if(autoTried||!opening||reduced.matches||!intro.classList.contains('ready'))return
+  autoTried=true
+  if(unveiled)startReceiver(true)
+}
+function moveRadio(e){
+  if(!e.isTrusted||e.pointerType!=='mouse'||!opening)return
+  travel+=Math.abs(e.movementX)+Math.abs(e.movementY)
+  if(travel>32)autoTune()
+}
+function wheelRadio(e){
+  if(e.ctrlKey||!e.deltaY||!e.isTrusted)return
+  tuneBy(e.deltaY)
+  autoTune()
+}
+if(intro){
+  intro.addEventListener('pointermove',moveRadio,{passive:true})
+  intro.addEventListener('wheel',wheelRadio,{passive:true})
+  let previous
+  intro.addEventListener('touchstart',e=>{previous=e.touches[0].clientY},{passive:true})
+  intro.addEventListener('touchmove',e=>{
+    const y=e.touches[0].clientY
+    if(Math.abs(previous-y)>5){tuneBy((previous-y)*3);previous=y;autoTune()}
+  },{passive:true})
+}
 function cueImages(){
   if(!reel || !opening || matchMedia('(prefers-reduced-motion: reduce)').matches)return
   for(const cut of cuts){
@@ -70,6 +197,7 @@ function cueImages(){
 function enterPortfolio(){
   if(finished)return
   finished=true
+  if(!probeStarted||music.currentTime<11.9)silence()
   if(raf)cancelAnimationFrame(raf)
   clearTimeout(watchdog)
   intro.remove()
@@ -82,51 +210,74 @@ function revealStory(){
   if(!opening || !pending)return
   opening=false
   clearTimeout(loadTimer)
+  enabled=!music.paused
   if(reduced.matches || music.paused || !reel){enterPortfolio();return}
   intro.classList.add('live')
+
+  retune()
   skip.hidden=false
   skip.focus({preventScroll:true})
   skip.onclick=enterPortfolio
   intro.onkeydown=e=>{if(e.key==='Escape')enterPortfolio()}
   const stage=reel.querySelector('.frames'),counter=reel.querySelector('output')
   const keys=[...reel.querySelectorAll('.letters b')]
-  const strikes=[2.16,2.32,2.48,2.66]
+  const strikes=[7.14,7.34,7.46,7.86]
+  const lens=document.querySelector('#probe')
+  function plunge(){
+    probeStarted=true
+    tune(0)
+    intro.classList.add('probing')
+    if(!lens?.play)return
+    lens.muted=true
+    lens.onplaying=()=>{if(music.currentTime<2.98)intro.classList.add('dive')}
+    lens.play().catch(()=>{})
+  }
   let typed=0
   function typeAndClose(time){
-    const count=time>=3.21?5:strikes.filter(t=>time>=t).length
+    const count=time>=8.7?5:strikes.filter(t=>time>=t).length
     if(count!==typed){
       keys.forEach((key,k)=>{
         key.classList.toggle('struck',k<count)
-        key.classList.toggle('active',k===count-1 && time<3.21)
+        key.classList.toggle('active',k===count-1 && time<8.7)
       })
       typed=count
     }
     // Narrow slowly during the cuts, then meet at the centre on the downbeat.
-    const ramp=Math.max(0,Math.min(1,(time-3.58)/.76))
-    const close=.26*Math.min(1,time/3.58)+.74*ramp*ramp*(3-2*ramp)
+    const ramp=Math.max(0,Math.min(1,(time-10.78)/1.28))
+    const close=.26*Math.min(1,time/10.78)+.74*ramp*ramp*(3-2*ramp)
     reel.style.setProperty('--close',close.toFixed(4))
-    if(time>=3.56)intro.classList.add('closing')
+    if(time>=10.78)intro.classList.add('closing')
   }
   let last=-1
   const start=performance.now()
   function edit(){
     if(finished)return
-    const time=music.currentTime
-    if(reduced.matches || music.paused || performance.now()-start>6400){enterPortfolio();return}
+    const clock=music.currentTime
+    broadcast(clock)
+    if(clock<2.5){
+      if(performance.now()-touchedAt>420){
+        const n=clock<1.2?1:2
+        if(n!==insert)retune()
+        tune(n,(95+clock*3.6)-frequency)
+      }
+    }else if(!probeStarted)plunge()
+    const time=Math.max(0,clock-2.5)
+    if(reduced.matches || music.paused || performance.now()-start>17800){enterPortfolio();return}
     let i=cuts.length-1
     while(i>=0 && time<cuts[i][0])i--
     if(i>=0 && last!==i){
       last=i
+      if(i===0 && lens?.pause)lens.pause()
       let shot=cuts[i]
       if(shot[1] && !shot[4])shot=cuts.slice(0,i).reverse().find(s=>s[4])||cuts.find(s=>s[4])
       if(shot?.[4])stage.replaceChildren(shot[3])
       else stage.replaceChildren()
-      reel.dataset.phase=i===cuts.length-1?'end':i>=6?'type':'still'
-      counter.textContent=String(i+1).padStart(2,'0')+' / 11'
+      reel.dataset.phase=i===cuts.length-1?'end':time>=strikes[0]?'type':'still'
+      counter.textContent=String(i+1).padStart(2,'0')+' / '+cuts.length
     }
     typeAndClose(time)
     // Hand off at full black. The entrance keeps its own clock if audio buffers.
-    if(time>=4.42){
+    if(time>=12.14){
       const story=document.querySelector('#story')
       story.classList.add('arriving')
       setTimeout(()=>story.classList.remove('arriving'),2600)
@@ -135,7 +286,7 @@ function revealStory(){
     }
     raf=requestAnimationFrame(edit)
   }
-  watchdog=setTimeout(enterPortfolio,6800)
+  watchdog=setTimeout(enterPortfolio,18400)
   edit()
 }
 function audioProblem(){
@@ -152,6 +303,7 @@ if (intro) {
     if(intro.classList.contains('ready'))return
     intro.classList.add('ready')
     cueImages()
+    setTimeout(()=>{unveiled=true;if(autoTried)startReceiver(true)},2200)
   }
   if (receiver.complete) roll()
   else {
@@ -159,20 +311,7 @@ if (intro) {
     receiver.addEventListener('error',roll,{once:true})
     setTimeout(roll,4500)
   }
-  const dust = document.querySelector('#dust')
-  for(let i=0;i<64;i++){
-    const speck=document.createElement('i')
-    speck.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*110+'%;opacity:'+Math.random()*.56+';animation-delay:-'+Math.random()*10+'s'
-    dust.append(speck)
-  }
-  listen.addEventListener('click',()=>{
-    if (pending || !opening) return
-    pending=true
-    listen.textContent='Tuning…'
-    document.querySelector('#issue').hidden=true
-    loadTimer=setTimeout(audioProblem,10000)
-    startMusic()
-  })
+  listen.addEventListener('click',()=>startReceiver(false))
   music.addEventListener('playing',revealStory)
   music.addEventListener('error',audioProblem)
   document.querySelector('#silent').onclick=()=>{
@@ -195,15 +334,15 @@ window.addEventListener('message',e=>{
   let data=e.data
   if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
   const state=data?.event==='onStateChange'?data.info:data?.info?.playerState
-  if(state===1)music.volume=.065
-  if([0,2,5].includes(state))music.volume=.85
+  if(state===1)filmMix(true)
+  if([0,2,5].includes(state))filmMix(false)
 })
 
 const videos = document.querySelectorAll('main video')
 let active
 function closePlayer() {
   if (active) active.frame.replaceWith(active.link)
-  music.volume=.85
+  filmMix(false)
   active = null
 }
 for (const link of document.querySelectorAll('[data-video]')) {
@@ -328,11 +467,11 @@ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
 },{rootMargin:'250px'}).observe(screenLayer)
 const sheet=new Image()
 sheet.onload=()=>{
- angles.style.backgroundImage='url("images/air-turn.webp")'
+ angles.style.backgroundImage='url("images/receiver-turn.webp")'
  $('.turntable').classList.add('loaded')
 }
 sheet.onerror=()=>{$('.scale').hidden=true;$('.tuning label').hidden=true}
-function loadAngles(){sheet.src='images/air-turn.webp'}
+function loadAngles(){sheet.src='images/receiver-turn.webp'}
 if('IntersectionObserver' in window)new IntersectionObserver(([e],obs)=>{
  if(e.isIntersecting){loadAngles();obs.disconnect()}
 },{rootMargin:'500px'}).observe(booth)
@@ -343,7 +482,7 @@ function view(n){
  angles.style.backgroundPosition=(value%5*25)+'% '+(Math.floor(value/5)*50)+'%'
  booth.style.setProperty('--lamp',(36+value*28/12)+'%')
  booth.style.setProperty('--read',(5+value*7.5)+'%')
- dial.setAttribute('aria-valuetext',Math.round(6.4+value*3.61)+' degrees')
+ dial.setAttribute('aria-valuetext',Math.round(-8.6+value*3.72)+' degrees')
 }
 view(6)
 dial.oninput=()=>view(+dial.value)
@@ -374,3 +513,43 @@ const masthead=document.querySelector('header')
 function shadeHeader(){masthead.classList.toggle('solid',window.scrollY>32)}
 window.addEventListener('scroll',shadeHeader,{passive:true})
 shadeHeader()
+
+// Reflections follow the pointer on glass controls.
+for(const surface of document.querySelectorAll('#listen,.actions a,.bar,.play,.gallery a')){
+  surface.addEventListener('pointermove',e=>{
+    if(!moving||e.pointerType!=='mouse')return
+    const r=surface.getBoundingClientRect()
+    surface.style.setProperty('--glint',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')
+  },{passive:true})
+}
+// One cue after a section settles. Passing through headings never queues speech.
+let station='',stationTimer
+function stationChange(id){
+  if(!finished||filmPlaying||station===id||document.hidden)return
+  station=id
+  clearTimeout(stationTimer)
+  const i=channelNames.indexOf(id)
+  if(i<0)return
+  if(!reduced.matches){
+    const veil=document.getElementById('interference')
+    veil.animate([{opacity:0},{opacity:.43,transform:'translateY(-11%)'},{opacity:.12,transform:'translateY(8%)'},{opacity:0}],{duration:235,easing:'steps(5)'})
+  }
+  if(music.paused)return
+  retune()
+  stationTimer=setTimeout(()=>speak(i+3),245)
+}
+let scrollCue
+function locate(){
+  if(!finished)return
+  clearTimeout(scrollCue)
+  scrollCue=setTimeout(()=>{
+    const atEnd=window.scrollY+innerHeight>=document.documentElement.scrollHeight-5
+    const id=atEnd?'contact':channelNames.filter(k=>document.getElementById(k).getBoundingClientRect().top<innerHeight*.42).pop()
+    stationChange(id||'top')
+  },240)
+}
+window.addEventListener('scroll',locate,{passive:true})
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  if(!e.ctrlKey&&!e.metaKey)stationChange(a.hash.slice(1))
+}))
+choices.forEach(b=>b.addEventListener('click',()=>{if(!music.paused)retune()}))

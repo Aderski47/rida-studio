@@ -20,7 +20,7 @@
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="preload" href="voice.mp3" as="fetch" crossorigin><link rel="preload" href="static.mp3" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=21">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
@@ -28,12 +28,18 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 </head>
 <body id="top">
 <section id="prologue" hidden role="dialog" aria-modal="true" aria-labelledby="openingTitle">
-  <div id="receiver"><img src="images/air.webp" width="1350" height="900" fetchpriority="high" alt="A pocket radio floating in the dark"></div>
-  <div id="dust" aria-hidden="true"></div>
+  <div id="receiver"><img src="images/receiver.webp" width="1800" height="1200" fetchpriority="high" alt="A pocket radio floating in the dark"><video id="probe" muted playsinline preload="auto" aria-hidden="true" src="probe.mp4"></video></div>
+
+  <div id="inserts" aria-hidden="true"><div id="scaleShot"><i></i></div><div id="wheelShot"></div><div id="readout"><span id="mhz">96.0</span> FM</div></div>
   <div id="openingLine">ESSAOUIRA · MOROCCO<p id="openingTitle">It started with a <em>radio.</em></p></div>
   <div id="reel" aria-hidden="true">
     <div class="frames"></div>
-    <div class="title"><span class="letters"><b>R</b><b>I</b><b>D</b><b>A</b></span><span class="surname">El Bani</span></div>
+    <div class="title"><span class="letters"><b>R</b><b>I</b><b>D</b><b>A</b></span><svg class="autograph" aria-hidden="true" viewBox="0 0 375 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" d="M67 29C107 1 33 8 18 37Q9 57 59 43C17 51 -7 90 36 84C79 78 132 -27 104 14C91 31 58 100 94 73L120 55"/>
+<path pathLength="1" d="M127 91Q151 37 174 11L142 80M118 50C120 22 230 -8 205 28Q192 44 153 53C244 28 184 88 126 89Q116 89 118 83"/>
+<path pathLength="1" d="M226 56C227 32 186 82 205 78Q216 74 233 49Q210 92 243 65L258 48L243 77Q287 26 274 56C254 98 295 57 300 48Q271 96 329 59M306 33L310 28"/>
+<path pathLength="1" d="M98 105Q242 75 367 77Q319 80 284 88"/>
+</svg></div>
     <div class="matte top"></div><div class="matte bottom"></div>
     <div class="stamp">REB <output></output></div>
   </div>
@@ -48,7 +54,7 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 document.documentElement.classList.add('tuning-in')
 document.querySelector('#prologue').hidden=false
 </script>
-<div id="story">
+<div id="interference" aria-hidden="true"></div><div id="story">
 <script>document.querySelector('#story').inert=true</script>
 
 <a class="skip" href="#films">Skip to films</a>
@@ -63,7 +69,12 @@ document.querySelector('#prologue').hidden=false
 <div class="screen" aria-hidden="true"></div>
 <div class="wrap identity">
 <small><i></i> Rabat, Morocco &nbsp; / &nbsp; Open to travel in Morocco</small>
-<h1>Rida <em>El Bani</em></h1><p class="role">Camera trainee</p>
+<h1 aria-label="Rida El Bani">Rida <span class="sr">El Bani</span><svg class="autograph" aria-hidden="true" viewBox="0 0 375 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<path pathLength="1" d="M67 29C107 1 33 8 18 37Q9 57 59 43C17 51 -7 90 36 84C79 78 132 -27 104 14C91 31 58 100 94 73L120 55"/>
+<path pathLength="1" d="M127 91Q151 37 174 11L142 80M118 50C120 22 230 -8 205 28Q192 44 153 53C244 28 184 88 126 89Q116 89 118 83"/>
+<path pathLength="1" d="M226 56C227 32 186 82 205 78Q216 74 233 49Q210 92 243 65L258 48L243 77Q287 26 274 56C254 98 295 57 300 48Q271 96 329 59M306 33L310 28"/>
+<path pathLength="1" d="M98 105Q242 75 367 77Q319 80 284 88"/>
+</svg></h1><p class="role">Camera trainee</p>
 <p class="pitch">I shot and edited two films in my hometown of Safi and switched live between three cameras at L’ODJ Media. I’m looking to join a feature film crew as a camera trainee.</p>
 <div class="actions"><a class="watch" href="#films">View camera work ↓</a><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a></div>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div>
@@ -118,7 +129,7 @@ document.querySelector('#prologue').hidden=false
 <div class="study"><small>2024–26</small><div><b>ISMAC · Rabat</b><p>Master’s programme in Cinema and Television Studies. My research explored how framing guides attention and how an audience reads what happens outside the frame.</p></div></div><div class="study"><small>2023–24</small><div><b>Ibn Zohr University · Ouarzazate</b><p>Bachelor of Excellence in Film Techniques and Aesthetics.</p></div></div><div class="study"><small>2021–23</small><div><b>ISMC · Ouarzazate</b><p>Specialised Technician in Special Effects.</p></div></div></section>
 <section class="wrap" id="skills"><h2><span>05</span>Beyond the camera</h2>
 <div class="two supporting" id="studio">
-<div class="booth"><div class="pool"></div><div class="turntable" role="img" aria-label="My Sony ICF-P36 radio floating under a studio light"><img width="1350" height="900" loading="lazy" src="images/air.webp"  alt=""><div id="angles"></div></div>
+<div class="booth"><div class="pool"></div><div class="turntable" role="img" aria-label="My Sony ICF-P36 radio floating under a studio light"><img width="1800" height="1200" loading="lazy" src="images/receiver.webp"  alt=""><div id="angles"></div></div>
 <div class="tuning"><label for="dial">Drag to change the angle</label><div class="scale"><div class="needle"></div><input id="dial" type="range" min="0" max="12" step="1" value="6" aria-label="Radio camera angle"></div></div></div>
 <article><small>Essaouira · Sony ICF-P36</small><h3>From a scan to a model</h3>
 <p>I bought this radio in Essaouira, scanned it with my iPhone 8 and rebuilt it in Blender.</p>
@@ -133,4 +144,4 @@ document.querySelector('#prologue').hidden=false
 <p class="intro">I’m based in Rabat and can travel within Morocco by arrangement. Call or email me about camera trainee opportunities.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a><a href="#top">Back to top ↑</a></div></div></footer>
 </div>
-<script src="player.js?v=20" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
+<script src="player.js?v=21" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
