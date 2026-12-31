@@ -11,30 +11,88 @@ function soundState(){
   sound.title = on ? 'Pause soundtrack' : 'Play soundtrack'
   sound.setAttribute('aria-label',sound.title)
 }
-// Keep the music element independent of the optional Web Audio mix.
-let desk, hiss, noise, filmPlaying=false, restoreMix
+// Keep the native music player intact until a running context can carry it.
+let desk,radio,noise,filmPlaying=false,restoreMix
 const channelNames=['films','work','photos','training','skills','contact']
 function prepareRadio(){
-  if(!desk){
-    try{
-      desk=new (window.AudioContext||window.webkitAudioContext)()
-      const load=url=>fetch(url).then(r=>r.arrayBuffer()).then(b=>desk.decodeAudioData(b))
-      load('static.mp3').then(b=>hiss=b).catch(()=>{})
-    }catch{return}
-  }
-  if(desk.state==='suspended')desk.resume().catch(()=>{})
+  try{
+    if(!desk)desk=new (window.AudioContext||window.webkitAudioContext)()
+    if(desk.state!=='running')desk.resume().then(connectRadio).catch(()=>{})
+    else connectRadio()
+  }catch{} // Native playback still works without Web Audio.
 }
-function sample(buffer,offset,length,level){
-  if(!buffer||desk.state!=='running'||music.paused||filmPlaying||document.hidden)return
-  const src=desk.createBufferSource(),gain=desk.createGain(),now=desk.currentTime
+function connectRadio(){
+  if(radio||desk?.state!=='running')return
+  try{
+    const low=desk.createBiquadFilter(),high=desk.createBiquadFilter(),gain=desk.createGain()
+    high.type='highpass'
+    low.type='lowpass'
+    low.Q.value=high.Q.value=.65
+    low.frequency.value=Math.min(20000,desk.sampleRate*.46)
+    high.frequency.value=16
+    high.connect(low).connect(gain).connect(desk.destination)
+    const source=desk.createMediaElementSource(music)
+    source.connect(high)
+    radio={source,low,high,gain}
+  }catch{}
+}
+// Shared reception envelope. Two brief interruptions, then a slower return.
+const tuning=[[0,0],[.09,.68],[.19,.39],[.28,1],[.39,.97],[.49,.5],[.57,.73],[.71,.22],[.83,.29],[1,0]]
+function reception(p){
+  for(let i=1;i<tuning.length;i++){
+    const [at,v]=tuning[i], [last,prev]=tuning[i-1]
+    if(p<=at)return prev+(v-prev)*(p-last)/(at-last)
+  }
+  return 0
+}
+function tuneAudio(start,duration,depth){
+  if(!radio)return
+  const ceiling=Math.min(20000,desk.sampleRate*.46)
+  for(const [param,curve] of [
+    [radio.low.frequency,d=>ceiling*Math.pow(1250/ceiling,d)],
+    [radio.high.frequency,d=>16+700*d*d],
+    [radio.gain.gain,d=>1-.995*d]
+  ]){
+    param.cancelScheduledValues(start)
+    param.setValueAtTime(param.value,start)
+    for(const [p,v] of tuning.slice(1))param.linearRampToValueAtTime(curve(v*depth),start+p*duration)
+  }
+}
+function stopNoise(){
+  if(!noise)return
+  const now=desk.currentTime
+  noise.gain.gain.cancelScheduledValues(now)
+  noise.gain.gain.setTargetAtTime(0,now,.005)
+  noise.src.stop(now+.03)
+  noise=null
+}
+function retune(duration=.24,depth=.62,reverse=false){
+  if(music.paused||music.muted||music.volume===0||filmPlaying||document.hidden||desk?.state!=='running')return
+  connectRadio()
+  stopNoise()
+  const rate=desk.sampleRate
+  const buffer=desk.createBuffer(1,Math.ceil(duration*rate),rate)
+  const samples=buffer.getChannelData(0)
+  let smooth=0,rumble=0,crackle=0,phase=0
+  for(let i=0;i<samples.length;i++){
+    const p=i/samples.length,d=reception(p)*depth
+    // Filtered white noise, intermittent contact crackle and a faint sweeping carrier.
+    const white=Math.random()*2-1
+    smooth+=(white-smooth)*(1-Math.exp(-2*Math.PI*(2600+d*4900)/rate))
+    rumble+=(smooth-rumble)*(1-Math.exp(-2*Math.PI*520/rate))
+    if(Math.random()<42/rate)crackle=white
+    crackle*=.86
+    phase+=2*Math.PI*(560+1070*(reverse?1-p:p))/rate
+    samples[i]=d*(.235*(smooth-rumble)+.115*crackle+.011*Math.sin(phase))
+  }
+  const src=desk.createBufferSource(),gain=desk.createGain()
   src.buffer=buffer
   src.connect(gain).connect(desk.destination)
-  gain.gain.setValueAtTime(0,now)
-  gain.gain.linearRampToValueAtTime(level,now+.025)
-  gain.gain.setValueAtTime(level,now+length-.08)
-  gain.gain.linearRampToValueAtTime(0,now+length)
-  src.start(now,offset,length)
-  return src
+  const start=desk.currentTime
+  noise={src,gain}
+  src.onended=()=>{if(noise?.src===src)noise=null;src.disconnect();gain.disconnect()}
+  tuneAudio(start,duration,depth)
+  src.start(start)
 }
 function level(){
   const vol=filmPlaying ? .065 : .85
@@ -46,12 +104,9 @@ function level(){
   },28)
 }
 function silence(){
-  noise?.stop();noise=null
-  level()
-}
-function retune(){
-  noise?.stop()
-  noise=sample(hiss,Math.random()*1.5,.29,.27)
+  stopNoise()
+  if(radio)tuneAudio(desk.currentTime,.035,0)
+  if(!music.muted)level()
 }
 function filmMix(state){
   filmPlaying=state
@@ -60,15 +115,12 @@ function filmMix(state){
 }
 music.addEventListener('pause',silence)
 music.addEventListener('waiting',silence)
-document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-let probeStarted=false
-// Dialogue and music share one file for the first pass. Loop only the music after it.
-music.addEventListener('ended',()=>{
-  if(music.loop)return
-  music.loop=true
-  music.src='essaouira.mp3?v=13'
-  startMusic()
+music.addEventListener('volumechange',()=>{if(music.muted)silence()})
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)silence()
+  else if(!music.paused)prepareRadio()
 })
+let probeStarted=false
 async function startMusic(auto=false){
   prepareRadio()
   failed = false
@@ -186,7 +238,7 @@ function cueImages(){
 function enterPortfolio(){
   if(finished)return
   finished=true
-  if(!probeStarted)noise?.stop()
+  if(!probeStarted)silence()
   if(raf)cancelAnimationFrame(raf)
   clearTimeout(watchdog)
   intro.remove()
@@ -603,34 +655,71 @@ for(const surface of document.querySelectorAll('#listen,.actions a,.bar,.play,.g
     surface.style.setProperty('--glint',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')
   },{passive:true})
 }
-// One cue after a section settles. Passing through headings never queues speech.
-let station=''
-function stationChange(id){
-  if(!finished||filmPlaying||station===id||document.hidden)return
-  station=id
-
-  const i=channelNames.indexOf(id)
-  if(i<0)return
-  if(!reduced.matches){
-    const veil=document.getElementById('interference')
-    veil.animate([{opacity:0},{opacity:.43,transform:'translateY(-11%)'},{opacity:.12,transform:'translateY(8%)'},{opacity:0}],{duration:235,easing:'steps(5)'})
+// Keep the screen and receiver on the same envelope, without moving the page.
+const veil=document.getElementById('interference')
+const raster=veil.getContext('2d')
+let snowFrame,station='top',lastChange=-Infinity,scrollCue
+function snow(seconds,depth,reverse){
+  if(!moving||reduced.matches||!raster)return
+  cancelAnimationFrame(snowFrame)
+  const start=performance.now(),w=veil.width,h=veil.height
+  const pixels=raster.createImageData(w,h),bytes=pixels.data
+  let last=-1
+  function paint(now){
+    const p=Math.max(0,(now-start)/(seconds*1000))
+    if(p>=1||!moving||document.hidden){veil.style.opacity=0;return}
+    snowFrame=requestAnimationFrame(paint)
+    const frame=Math.floor(p*seconds*30)
+    if(frame===last)return
+    last=frame
+    const strength=reception(p)*depth
+    const line=(reverse?1-p:p)*h
+    for(let y=0,k=0;y<h;y++){
+      const dist=Math.abs(y-line)
+      const stripe=dist<3?1:dist<17 ? .4 : Math.random()<.06 ? .32 : .06
+      const shift=Math.random()*50
+      for(let x=0;x<w;x++){
+        const v=shift+Math.random()*202
+        bytes[k++]=v;bytes[k++]=v;bytes[k++]=v
+        bytes[k++]=stripe*255
+      }
+    }
+    raster.putImageData(pixels,0,0)
+    veil.style.opacity=String(.78*strength)
+    veil.style.backdropFilter='grayscale('+strength+') contrast('+(1+strength*.19)+')'
   }
-  if(music.paused)return
-  retune()
-
+  snowFrame=requestAnimationFrame(paint)
 }
-let scrollCue
+function transitionSignal(reverse,small=false){
+  const now=performance.now()
+  if(now-lastChange<480||document.hidden||filmPlaying||viewer.open)return
+  lastChange=now
+  const seconds=small ? .23 : .46,depth=small ? .61 : 1
+  retune(seconds,depth,reverse)
+  snow(seconds,depth,reverse)
+}
+function stationChange(id){
+  if(!finished||station===id)return
+  const reverse=channelNames.indexOf(id)<channelNames.indexOf(station)
+  station=id
+  transitionSignal(reverse)
+}
 function locate(){
   if(!finished)return
   clearTimeout(scrollCue)
   scrollCue=setTimeout(()=>{
     const atEnd=window.scrollY+innerHeight>=document.documentElement.scrollHeight-5
-    const id=atEnd?'contact':channelNames.filter(k=>document.getElementById(k).getBoundingClientRect().top<innerHeight*.42).pop()
+    const id=atEnd?'contact':channelNames.filter(k=>document.getElementById(k).getBoundingClientRect().top<innerHeight*.4).pop()
     stationChange(id||'top')
-  },240)
+  },95)
 }
 window.addEventListener('scroll',locate,{passive:true})
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
-  if(!e.ctrlKey&&!e.metaKey)stationChange(a.hash.slice(1))
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return
+  const id=a.hash.slice(1)
+  if(id==='top'||id==='giza'||channelNames.includes(id))stationChange(id==='giza'?'skills':id)
 }))
-choices.forEach(b=>b.addEventListener('click',()=>{if(!music.paused)retune()}))
+choices.forEach((b,i)=>b.addEventListener('click',()=>{
+  const previous=choices.findIndex(el=>el.getAttribute('aria-pressed')==='true')
+  if(previous!==i)transitionSignal(i<previous,true)
+},{capture:true}))

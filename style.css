@@ -363,7 +363,7 @@ section.wrap,footer,.study,.more,.facts,.three,.collections:not([hidden]),.colle
 @media(prefers-reduced-motion:reduce){#listen,.actions a{transition:none;transform:none!important}}
 #prologue.live:not(.probing) #receiver{animation:none;opacity:1;scale:1}
 #prologue.live.probing #receiver{animation:intoSpeaker 1.55s cubic-bezier(.61,.02,.86,.36) both}
-#interference{position:fixed;inset:-20% 0;pointer-events:none;opacity:0;z-index:50;background:repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 5px),linear-gradient(transparent 40%,#fff3 44%,transparent 44.5%);backdrop-filter:contrast(1.5) grayscale(1);clip-path:polygon(0 30%,100% 30%,100% 34%,0 34%,0 40%,100% 40%,100% 47%,0 47%,0 67%,100% 67%,100% 68%,0 68%)}
+#interference{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:50;image-rendering:pixelated}
 #prologue.live #skipReel{z-index:10}
 /* Unboxed controls. Maintain contrast over both light and dark shots. */
 .bar,header.solid .bar,#listen,#listen:hover,#listen:focus-visible,#skipReel,.actions a,.actions a:hover,.play span,.collections button[aria-pressed=true],#issue{

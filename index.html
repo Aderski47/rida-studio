@@ -20,7 +20,7 @@
 <title>Rida El Bani — VFX artist, editor, photographer &amp; cinematographer</title>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="static.mp3" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=28">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
@@ -58,7 +58,7 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
 document.documentElement.classList.add('tuning-in')
 document.querySelector('#prologue').hidden=false
 </script>
-<div id="interference" aria-hidden="true"></div><div id="story">
+<canvas id="interference" width="432" height="244" aria-hidden="true"></canvas><div id="story">
 <script>document.querySelector('#story').inert=true</script>
 
 <a class="skip" href="#films">Skip to films</a>
@@ -72,7 +72,7 @@ document.querySelector('#prologue').hidden=false
 <nav aria-label="Portfolio"><a href="#films">Films</a><a href="#work">Experience</a><a href="#photos">Photos</a><a href="#training">Training</a><a href="#skills">VFX</a><a href="#contact">Contact</a></nav>
 <div class="controls"><button id="sound" hidden type="button" aria-label="Background music" aria-pressed="false"><i aria-hidden="true">♫</i> <span>Play</span></button>
 <button id="motion" type="button" hidden>Pause motion</button></div></div></header>
-<audio id="soundtrack" preload="auto" controls src="transmission.mp3?v=24"></audio>
+<audio id="soundtrack" preload="auto" controls loop src="essaouira.mp3?v=28"></audio>
 <main>
 <section class="hero" aria-label="Introduction">
 <div class="screen" aria-hidden="true"></div>
@@ -153,4 +153,4 @@ document.querySelector('#prologue').hidden=false
 <p class="intro">I’m based in Rabat and available for work across Morocco. Tell me what you’re making.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=25" download>Download CV ↓</a><a href="Rida-El-Bani-CV.pdf?v=25" target="_blank" rel="noopener" aria-label="Open printable CV in a new tab">Print CV ↗</a><a href="#top">Back to top ↑</a></div></div></footer>
 </div>
-<script src="player.js?v=24" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
+<script src="player.js?v=28" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
