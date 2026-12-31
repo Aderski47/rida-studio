@@ -1,5 +1,6 @@
+@font-face{font-family:"DM Sans";src:url(dm-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Display;src:url(display.woff) format("woff");font-display:swap}
-:root{--paper:#f6f3eb;--accent:#ff805d;--line:#394043;--gap:clamp(20px,3vw,44px);color-scheme:dark;background:#0a0c0e;color:var(--paper);font:17px/1.55 Arial,Helvetica,sans-serif;scroll-padding-top:84px}
+:root{--paper:#f6f3eb;--accent:#ff805d;--line:#394043;--gap:clamp(20px,3vw,44px);color-scheme:dark;background:#0a0c0e;color:var(--paper);font:17px/1.55 "DM Sans",Arial,Helvetica,sans-serif;scroll-padding-top:84px}
 *{box-sizing:border-box}
 body,figure,h1,h2,h3,p{margin:0}
 a{color:inherit;text-decoration:none}
@@ -205,7 +206,7 @@ dialog img{min-height:0}
 @media(max-width:480px){.gallery figcaption span{display:none}}
 /* Radio to contact print to the opening frame. */
 #reel{display:none;position:absolute;inset:0;z-index:4;background:#0a0c0e;isolation:isolate}
-#prologue.live{pointer-events:auto;opacity:1;transition:opacity .38s}
+#prologue.live{pointer-events:auto;opacity:1;transition:opacity .61s}
 #prologue.live.out{opacity:0;pointer-events:none}
 #prologue.live #reel[data-phase]{display:grid;place-items:center}
 #reel .frames,#reel .frames img,#reel:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -216,12 +217,38 @@ dialog img{min-height:0}
 #reel .stamp:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
 #skipReel{right:5.5%;height:44px;padding:0 14px;background:#08090ab5;border:1px solid #fff7;border-radius:30px}
 #skipReel:hover{color:var(--accent)}
-#reel .title{display:none;z-index:2;font:400 min(15vw,27vh)/.96 Display,Impact,sans-serif;letter-spacing:-.025em;color:var(--paper)}
-#reel[data-phase=word] .title,#reel[data-phase=end] .title{display:block}
-#reel[data-phase=word] .title{color:var(--accent);font-size:min(31vw,58vh)}
-#reel[data-phase=word] .title span{display:none}
-#reel[data-phase=end] .frames{filter:brightness(.52)}
-#reel .title i{font-style:normal;color:var(--accent)}
+#reel .title{display:none;position:relative;z-index:2;color:var(--paper);font:400 min(34vw,45svh)/.9 Display,Impact,sans-serif;letter-spacing:.012em;text-shadow:0 .02em .16em #0005}
+#reel[data-phase=type] .title,#reel[data-phase=end] .title{display:block}
+#reel .letters{display:flex;position:relative;white-space:nowrap}
+#reel .letters b{font-weight:400;position:relative;visibility:hidden}
+#reel .letters b.struck{visibility:visible;animation:impact .12s ease-out both}
+#reel .letters b.active:after{content:"";position:absolute;left:100%;top:.015em;background:var(--accent);height:.78em;width:.036em}
+#reel .surname{visibility:hidden;position:absolute;top:86%;right:-.42em;white-space:nowrap;letter-spacing:-.045em;color:var(--accent);font:italic .31em/1.1 Georgia,"Times New Roman",serif;transform:rotate(-6deg);text-shadow:0 2px 18px #000b}
+#reel[data-phase=end] .surname{visibility:visible;animation:signature .24s ease-out both}
+@keyframes impact{from{transform:translateY(-.04em) scale(1.1)}to{transform:none}}
+@keyframes signature{from{opacity:0;translate:-.15em 0}to{opacity:1;translate:0}}
+#reel[data-phase=type] .frames{filter:brightness(.43)}
+#reel[data-phase=end] .frames{filter:brightness(.61)}
+#reel .matte{position:absolute;z-index:5;left:0;width:100%;height:calc(50% + 1px);background:black;transform:scaleY(var(--close,0));will-change:transform;pointer-events:none}
+#reel .top{top:0;transform-origin:top}
+#reel .bottom{bottom:0;transform-origin:bottom}
+#reel .stamp,#skipReel{transition:opacity .18s}
+#prologue.closing .stamp,#prologue.closing #skipReel{opacity:0}
 #prologue.live #transport,#prologue.live #openingLine{visibility:hidden;animation:none}
-@media(orientation:portrait){#reel[data-phase=end] .title{font-size:min(29vw,22vh)}#reel .title span{display:block}}
 @media(prefers-reduced-motion:reduce){#prologue.live{transition:none}}
+/* Reading and display typography */
+h1,h2,.brand{letter-spacing:.008em}
+.role{font:italic clamp(32px,4.1vw,60px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.04em;margin:2px 0 4px}
+h3,.three h3{font:650 clamp(26px,2.4vw,36px)/1.13 "DM Sans",Arial,sans-serif;letter-spacing:-.035em;text-wrap:balance}
+.three h3{font-size:clamp(23px,2vw,30px)}
+h3 span{font:500 .73em/1 "DM Sans",Arial,sans-serif;letter-spacing:normal}
+.pitch,.intro,.study p,article p,.series p{line-height:1.6;letter-spacing:-.008em;text-wrap:pretty}
+.pitch{max-width:46ch;color:#f2f0ea}
+article p,.study p{color:#d3d6d8}
+#openingLine p{font:550 clamp(25px,min(6.6vw,5.4vh),60px)/1.1 "DM Sans",Arial,sans-serif;letter-spacing:-.045em}
+#openingLine em{font:italic 1.13em/1 Georgia,serif;color:#f3bd91}
+#listen,#issue,dialog button{font-family:"DM Sans",Arial,sans-serif}
+#listen{font-weight:700}
+@media(max-width:840px){nav{gap:11px}.bar{gap:11px}}
+@media(max-width:760px){.role{font-size:clamp(30px,8vw,44px)}.identity small{font-size:11px}.pitch{font-size:17px}h1{font-size:19vw}}
+@media(max-width:370px){.identity small{max-width:30ch;line-height:1.6}.bar{gap:5px}.actions a{padding-inline:8px}}

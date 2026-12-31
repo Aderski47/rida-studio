@@ -46,7 +46,7 @@ let opening = !!intro, pending = false, loadTimer
 // In points in seconds, measured from the radio's first audio sample.
 const cuts=[
   [.10,'haze',50],[.59,'mooring',30],[.79,'gulls',55],
-  [1.04,'facade',54],[1.24,'roofline',50],[1.64,'',50],
+  [1.04,'facade',54],[1.24,'roofline',50],[1.64,'reflection',50],
   [2.16,'trees',45],[2.32,'atheer',53],[2.48,'dialogue',36],
   [2.66,'sunbreak',68],[3.21,'silhouette',53]
 ]
@@ -89,12 +89,31 @@ function revealStory(){
   skip.onclick=enterPortfolio
   intro.onkeydown=e=>{if(e.key==='Escape')enterPortfolio()}
   const stage=reel.querySelector('.frames'),counter=reel.querySelector('output')
+  const keys=[...reel.querySelectorAll('.letters b')]
+  const strikes=[2.16,2.32,2.48,2.66]
+  let typed=0
+  function typeAndClose(time){
+    const count=time>=3.21?5:strikes.filter(t=>time>=t).length
+    if(count!==typed){
+      keys.forEach((key,k)=>{
+        key.classList.toggle('struck',k<count)
+        key.classList.toggle('active',k===count-1 && time<3.21)
+      })
+      typed=count
+    }
+    // Narrow slowly during the cuts, then meet at the centre on the downbeat.
+    const ramp=Math.max(0,Math.min(1,(time-3.58)/.76))
+    const close=.26*Math.min(1,time/3.58)+.74*ramp*ramp*(3-2*ramp)
+    reel.style.setProperty('--close',close.toFixed(4))
+    if(time>=3.56)intro.classList.add('closing')
+    if(time>=4.46)intro.classList.add('out')
+  }
   let last=-1
   const start=performance.now()
   function edit(){
     if(finished)return
     const time=music.currentTime
-    if(reduced.matches || music.paused || time>=4.35 || performance.now()-start>6400){enterPortfolio();return}
+    if(reduced.matches || music.paused || time>=5.09 || performance.now()-start>6400){enterPortfolio();return}
     let i=cuts.length-1
     while(i>=0 && time<cuts[i][0])i--
     if(i>=0 && last!==i){
@@ -103,10 +122,10 @@ function revealStory(){
       if(shot[1] && !shot[4])shot=cuts.slice(0,i).reverse().find(s=>s[4])||cuts.find(s=>s[4])
       if(shot?.[4])stage.replaceChildren(shot[3])
       else stage.replaceChildren()
-      reel.dataset.phase=i===5?'word':i===cuts.length-1?'end':shot?.[4]?'still':'word'
+      reel.dataset.phase=i===cuts.length-1?'end':i>=6?'type':'still'
       counter.textContent=String(i+1).padStart(2,'0')+' / 11'
     }
-    if(time>=3.96)intro.classList.add('out')
+    typeAndClose(time)
     raf=requestAnimationFrame(edit)
   }
   watchdog=setTimeout(enterPortfolio,6800)
