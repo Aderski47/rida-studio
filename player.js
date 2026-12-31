@@ -8,18 +8,17 @@ function soundState(){
   const label = on ? '0:' + String(seconds).padStart(2,'0') : failed || music.error ? 'Retry' : 'Play'
   sound.setAttribute('aria-pressed',String(on))
   sound.querySelector('span').textContent = label
-  sound.title = on ? 'Pause background music' : 'Play background music'
+  sound.title = on ? 'Pause soundtrack' : 'Play soundtrack'
   sound.setAttribute('aria-label',sound.title)
 }
 // Keep the music element independent of the optional Web Audio mix.
-let desk, voice, hiss, onAir, noise, filmPlaying=false, restoreMix, enabled=false
+let desk, hiss, noise, filmPlaying=false, restoreMix
 const channelNames=['films','work','photos','training','skills','contact']
 function prepareRadio(){
   if(!desk){
     try{
       desk=new (window.AudioContext||window.webkitAudioContext)()
       const load=url=>fetch(url).then(r=>r.arrayBuffer()).then(b=>desk.decodeAudioData(b))
-      load('carriage.mp3').then(b=>voice=b).catch(()=>{})
       load('static.mp3').then(b=>hiss=b).catch(()=>{})
     }catch{return}
   }
@@ -47,7 +46,7 @@ function level(){
   },28)
 }
 function silence(){
-  onAir?.stop();noise?.stop();noise=onAir=null
+  noise?.stop();noise=null
   level()
 }
 function retune(){
@@ -62,12 +61,14 @@ function filmMix(state){
 music.addEventListener('pause',silence)
 music.addEventListener('waiting',silence)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-let probeStarted=false,heard=false
-function broadcast(t){
-  if(heard||!enabled||!voice||t<.5||t>3)return
-  onAir=sample(voice,0,voice.duration,.34)
-  heard=!!onAir
-}
+let probeStarted=false
+// Dialogue and music share one file for the first pass. Loop only the music after it.
+music.addEventListener('ended',()=>{
+  if(music.loop)return
+  music.loop=true
+  music.src='essaouira.mp3?v=13'
+  startMusic()
+})
 async function startMusic(auto=false){
   prepareRadio()
   failed = false
@@ -108,12 +109,12 @@ const intro = document.querySelector('#prologue')
 const listen = document.querySelector('#listen')
 let opening = !!intro, pending = false, loadTimer
 // In points in seconds, measured from the radio's first audio sample.
+// Repeat one ridgeline in different light. Absolute cut times follow the music.
 const cuts=[
-  [-.33,'storm',52],[.62,'haze',50],[1.2,'contrail',62],[1.62,'sunbreak',52],[2.14,'roofline',50],[2.46,'storm',55],[3.30,'contrail',62],
-  [3.70,'roofline',50],[4.64,'sunbreak',60],[5.20,'mooring',33],
-  [5.90,'aground',48],[6.36,'mooring',59],[7.14,'haze',50],
-  [7.34,'contrail',55],[7.46,'storm',50],[7.86,'sunbreak',64],
-  [8.7,'silhouette',53]
+  [2.17,'storm',50],[3.30,'sunbreak',50],[4.64,'contrail',50],
+  [5.58,'storm',50],[6.20,'sunbreak',50],[6.62,'contrail',50],
+  [7.14,'storm',50],[7.34,'contrail',50],[7.46,'sunbreak',50],
+  [7.86,'storm',50],[8.70,'sunbreak',50]
 ]
 const reel=document.querySelector('#reel')
 const skip=document.querySelector('#skipReel')
@@ -123,9 +124,8 @@ let frequency=96, insert=0, touchedAt=-1, lastBurst=-1
 function tune(n,steps=0){
   if(insert!==n){insert=n;intro.dataset.insert=n}
   frequency=Math.min(108,Math.max(88,frequency+steps))
-  intro.style.setProperty('--rotation',((frequency-96)*14)+'deg')
-  intro.style.setProperty('--needle',(90-(frequency-88)*4)+'%')
-  document.querySelector('#mhz').textContent=frequency.toFixed(1)
+  intro.style.setProperty('--needle',(82-(frequency-88)*3.62)+'%')
+
 }
 function tuneBy(delta){
   if(finished||probeStarted||reduced.matches)return
@@ -176,7 +176,7 @@ function cueImages(){
     const img=new Image()
     img.alt=''
     img.decoding='async'
-    img.style.objectPosition=cut[2]+'% center'
+    img.className=cut[1]
     img.onload=()=>cut[4]=true
     img.src='images/'+cut[1]+'.webp'
     cut[3]=img
@@ -199,7 +199,6 @@ function revealStory(){
   if(!opening || !pending)return
   opening=false
   clearTimeout(loadTimer)
-  enabled=!music.paused
   if(reduced.matches || music.paused || !reel){enterPortfolio();return}
   intro.classList.add('live')
 
@@ -232,11 +231,15 @@ function revealStory(){
       })
       typed=count
     }
-    // Narrow slowly during the cuts, then meet at the centre on the downbeat.
-    const ramp=Math.max(0,Math.min(1,(time-10.78)/1.28))
-    const close=.26*Math.max(0,Math.min(1,time/10.78))+.74*ramp*ramp*(3-2*ramp)
+    // Punch in on the snare, relax for the signature, then snap fully shut.
+    const pulse=(at,duration)=>ease((time-at)/duration)
+    const base=.32-.22*pulse(2.17,.36)+.12*pulse(3.28,.13)+.1*pulse(4.6,.14)
+      -.16*pulse(5.55,.19)+.13*pulse(6.17,.13)+.11*pulse(6.6,.12)
+      -.18*pulse(7.11,.16)+.12*pulse(7.43,.12)+.1*pulse(7.83,.14)
+      -.23*pulse(8.66,.25)+.17*pulse(9.91,.17)+.18*pulse(10.33,.14)
+    const close=base+(1-base)*pulse(10.61,.32)
     reel.style.setProperty('--close',close.toFixed(4))
-    if(time>=10.78)intro.classList.add('closing')
+    if(time>=10.33)intro.classList.add('closing')
   }
   let last=-1
   // Freeze only the picture. The broadcast continues under a held frame.
@@ -262,7 +265,7 @@ function revealStory(){
     hold.textContent='Resume'
     intro.classList.add('held')
     const n=Math.max(0,Math.min(cuts.length-1,last+step))
-    if(step)heldAt=cuts[n][0]+2.501
+    if(step)heldAt=cuts[n][0]+.001
     display(n)
     transport.setAttribute('aria-label','Inspecting frame '+(n+1)+' of '+cuts.length)
   }
@@ -297,15 +300,14 @@ function revealStory(){
     watchdog=setTimeout(enterPortfolio,18500)
   }
 
-  const initial=insert ? 1 : 0
   const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
   function travel(t){
     // Travel left across the fascia without ever reversing the dolly.
-    const push=initial+(1-initial)*ease(t/.95)
+    const push=ease(t/.91)
     const slide=ease((t-1.12)/.86)
     const punch=ease((t-1.89)/.64)
     const zoom=1+push*.94+.11*t+.28*punch
-    const pan=-.38*push+.66*slide-.24*punch
+    const pan=-.38*push+.69*slide-.28*punch
     intro.style.setProperty('--pan',(pan*100)+'%')
     intro.style.setProperty('--rise',(-8*push+2*slide+6*punch)+'%')
     intro.style.setProperty('--zoom',zoom)
@@ -322,7 +324,7 @@ function revealStory(){
     Object.assign(copy.style,{position:'fixed',zIndex:150,pointerEvents:'none',transformOrigin:'0 0',top:to.top+'px',left:to.left+'px',width:to.width+'px',margin:'0',fontSize:getComputedStyle(target).fontSize})
     document.body.append(copy)
     target.style.visibility='hidden'
-    const flight=copy.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+')'},{transform:'none'}],{duration:1280,easing:'cubic-bezier(.64,0,.17,1)',fill:'both'})
+    const flight=copy.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+')'},{transform:'none'}],{duration:925,easing:'cubic-bezier(.64,0,.17,1)',fill:'both'})
     function finish(){
       target.style.visibility=''
       copy.remove()
@@ -339,7 +341,6 @@ function revealStory(){
     elapsed+=now>=prev?now-prev:Math.max(0,(music.duration||prev)-prev+now)
     prev=now
     const clock=elapsed-offset
-    broadcast(elapsed)
     if(held){raf=requestAnimationFrame(edit);return}
     if(clock<3)travel(clock)
     if(clock<1.24){
@@ -349,7 +350,7 @@ function revealStory(){
         tune(n,(95+clock*6.4)-frequency)
       }
     }else if(!probeStarted)plunge()
-    const time=clock-2.5
+    const time=clock
     if(reduced.matches || music.paused){enterPortfolio();return}
     let i=cuts.length-1
     while(i>=0 && time<cuts[i][0])i--
@@ -359,7 +360,7 @@ function revealStory(){
     }
     typeAndClose(time)
     // Hand off at full black. The entrance keeps its own clock if audio buffers.
-    if(time>=12.14){
+    if(time>=11.04){
       const story=document.querySelector('#story')
       story.classList.add('arriving')
       setTimeout(()=>story.classList.remove('arriving'),2600)

@@ -257,7 +257,7 @@ h1{white-space:nowrap}
 .role{font:500 clamp(22px,2.3vw,36px)/1.2 "DM Sans",Arial,sans-serif;color:var(--paper);letter-spacing:-.03em}
 @media(max-width:760px){:root{--mast:56px}h1{font-size:20vw}}
 @media(prefers-reduced-motion:no-preference){
- .arriving:before,.arriving:after{content:"";position:fixed;left:0;right:0;height:calc(50% + 1px);z-index:99;background:black;pointer-events:none;animation:openFrame 1.42s cubic-bezier(.55,.03,.17,1) both}
+ .arriving:before,.arriving:after{content:"";position:fixed;left:0;right:0;height:calc(50% + 1px);z-index:99;background:black;pointer-events:none;animation:openFrame .91s cubic-bezier(.55,.03,.17,1) both}
  .arriving:before{top:0;transform-origin:top}
  .arriving:after{bottom:0;transform-origin:bottom}
  .arriving .screen{animation:land 2.45s cubic-bezier(.16,.68,.26,1) both}
@@ -361,22 +361,8 @@ section.wrap,footer,.study,.more,.facts,.three,.collections:not([hidden]),.colle
 }
 @media(max-width:410px){nav a:last-child{display:none}.bar{padding:0 10px}.actions a{padding-inline:10px}.collections button{padding:6px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#listen,.actions a{transition:none;transform:none!important}}
-#inserts{position:absolute;inset:0;display:none;background:#08090b;overflow:hidden;pointer-events:none}
-#prologue[data-insert="1"] #inserts,#prologue[data-insert="2"] #inserts{display:grid;place-items:center}
-#inserts>div{position:absolute}
-#scaleShot{width:max(220vw,235svh);aspect-ratio:1.5;left:50%;top:50%;translate:-70% -56%;background:url(images/receiver.webp) center/contain;transform:rotate(-8deg)}
-#scaleShot i{position:absolute;left:60.85%;top:45%;width:1.65%;height:30%;background:#0a0a0b}
-#scaleShot i:after{content:"";position:absolute;top:var(--needle);left:0;width:100%;height:5%;background:var(--accent);box-shadow:0 0 12px #ff805780;transition:top .14s}
-#wheelShot{width:min(112vw,110svh);aspect-ratio:1;top:24%;border-radius:50%;rotate:var(--rotation);transition:rotate .15s ease-out;background:repeating-conic-gradient(#141414 0 .5deg,#666 .68deg,#080808 1.45deg,#222 2deg);box-shadow:0 -8px 55px #ffffff17}
-#wheelShot:before{content:"";position:absolute;inset:4%;border-radius:inherit;background:radial-gradient(circle,#121214 0 61%,#050505 68%,#ffffff44 69%,#111 70%),conic-gradient(#111,#aaa,#333,#ddd,#111);box-shadow:0 -2px 8px #ddd}
-#wheelShot:after{content:"";position:absolute;top:6%;left:49.6%;width:.8%;height:12%;background:var(--accent);border-radius:20px;box-shadow:0 0 24px #ff80576b}
-#readout{top:8%;font:clamp(17px,3vw,54px) monospace;letter-spacing:.08em;font-variant-numeric:tabular-nums}
-#mhz{color:var(--accent)}
-#prologue[data-insert="1"] #wheelShot,#prologue[data-insert="1"] #readout,#prologue[data-insert="2"] #scaleShot{display:none}
 #prologue.live:not(.probing) #receiver{animation:none;opacity:1;scale:1}
 #prologue.live.probing #receiver{animation:intoSpeaker 1.55s cubic-bezier(.61,.02,.86,.36) both}
-#prologue:not(.live)[data-insert] #transport{animation:none;visibility:visible}
-#prologue:not(.live)[data-insert] #openingLine{display:none}
 #interference{position:fixed;inset:-20% 0;pointer-events:none;opacity:0;z-index:50;background:repeating-linear-gradient(0deg,#fff3 0 1px,transparent 1px 5px),linear-gradient(transparent 40%,#fff3 44%,transparent 44.5%);backdrop-filter:contrast(1.5) grayscale(1);clip-path:polygon(0 30%,100% 30%,100% 34%,0 34%,0 40%,100% 40%,100% 47%,0 47%,0 67%,100% 67%,100% 68%,0 68%)}
 #prologue.live #skipReel{z-index:10}
 /* Unboxed controls. Maintain contrast over both light and dark shots. */
@@ -399,15 +385,10 @@ header.solid{background:none}
 .arriving .actions{--cue:1.22s}
 /* Carry the tuning scale on the actual receiver, then blend into the travelling camera. */
 #receiver{transform-origin:50% 50%;transition:transform .72s cubic-bezier(.25,.6,.24,1)}
-#prologue:not(.live)[data-insert] #receiver{transform:translate(-38%, -8%) scale(2.02)}
 #prologue.live #receiver,#prologue.live.probing #receiver,#prologue.live:not(.probing) #receiver{
  animation:none;transition:none;transform:translate(var(--pan,0%),var(--rise,0%)) scale(var(--zoom,1));will-change:transform
 }
 #prologue.live.dive #probe{animation:lensMove 1.52s linear both}
-#inserts,#prologue[data-insert] #inserts{background:none;display:block;opacity:0;transition:opacity .46s;pointer-events:none}
-#prologue[data-insert="1"] #inserts,#prologue[data-insert="2"] #inserts{opacity:1}
-#prologue #inserts #wheelShot{display:block;width:min(48vw,76svh);right:-19%;top:35%;box-shadow:0 0 44px #000b}
-#prologue #inserts #readout{display:block;top:9%;right:6%;font-size:clamp(16px,2.5vw,32px);text-shadow:0 1px 6px #000}
 #receiver .cursor{position:absolute;left:61%;width:1.65%;top:44%;height:30%;background:#0c0d0f;opacity:0;transition:opacity .32s}
 #receiver .cursor:after{content:"";position:absolute;left:0;width:99%;height:5%;top:var(--needle);background:var(--accent);transition:top .1s linear}
 #prologue[data-insert="1"] .cursor,#prologue[data-insert="2"] .cursor{opacity:1}
@@ -437,7 +418,6 @@ header.solid{background:none}
  .bar{width:92%}
 }
 
-#prologue.live.crossing #inserts,#prologue.live.crossing .cursor{opacity:0;transition:opacity .28s}
 #prologue.live.dive #probe{animation:sweep .98s linear both}
 @keyframes sweep{
  0%{opacity:0;translate:-2.4% 3.2%}
@@ -449,3 +429,28 @@ header.solid{background:none}
 #reel .title{pointer-events:none}
 #prologue.live #receiver img{animation:none;opacity:1}
 #reel .stamp{pointer-events:none}
+/* Match the ridge in the three exposures and let the moving mattes do the cutting. */
+#reel .frames img{object-position:50% 35%;animation:none}
+#reel .frames img.contrail{object-position:50% 67%;transform:translateY(-12%)}
+#reel .frames img.sunbreak{object-position:50% 37%}
+#reel[data-phase=inspect] .frames img{transform:none;object-position:center}
+#reel .matte{background:#000}
+#reel[data-phase=end] .autograph path{animation-duration:.54s}
+#reel[data-phase=end] path:nth-child(2){animation-delay:.44s}
+#reel[data-phase=end] path:nth-child(3){animation-delay:.82s}
+#reel[data-phase=end] path:last-child{animation-delay:1.23s;animation-duration:.24s}
+#prologue.live.crossing .cursor{opacity:0;transition:opacity .14s}
+#receiver .cursor{width:1.72%;left:60.95%;top:44%;height:30%;background:#0a0b0e}
+#prologue:not(.live) #receiver{transform:none}
+.role{display:block;font-size:clamp(21px,2vw,34px);line-height:1.28;letter-spacing:-.035em}
+.role i{color:var(--accent);font-style:normal}
+.pitch{max-width:48ch}
+@media(max-width:760px){
+ .role{display:block;max-width:24ch;text-wrap:balance;font-size:clamp(20px,5.4vw,28px)}
+ .identity{padding-top:84px}
+ .pitch{margin-top:14px}
+}
+
+.identity .role{max-width:38ch;line-height:1.3;text-wrap:balance}
+.identity small{line-height:1.6;text-wrap:balance}
+@media(max-width:760px){.identity .role{font-size:clamp(18px,5vw,24px);max-width:26ch}.identity small{max-width:34ch}.identity h1{font-size:min(26vw,142px)}}
