@@ -145,6 +145,18 @@ videos.forEach(v=>v.addEventListener('play',()=>{
   videos.forEach(other=>{if(other!==v) other.pause()})
 }))
 
+const collections=document.querySelector('.collections')
+const choices=[...collections.querySelectorAll('button')]
+const panels=choices.map(button=>document.getElementById(button.getAttribute('aria-controls')))
+function selectSeries(i){
+ choices.forEach((button,n)=>{
+  button.setAttribute('aria-pressed',String(i===n))
+  panels[n].hidden=i!==n
+ })
+}
+choices.forEach((button,i)=>button.onclick=()=>selectSeries(i))
+selectSeries(0)
+collections.hidden=false
 const viewer=document.querySelector('dialog')
 const shots=[...document.querySelectorAll('.gallery a')]
 let current=0, startX
@@ -153,13 +165,21 @@ function showShot(n) {
  const shot=shots[current], picture=viewer.querySelector('img')
  picture.src=shot.href
  picture.alt=shot.firstElementChild.alt
- viewer.querySelector('span').textContent=shot.nextElementSibling.innerText.replace(/\n/g,'  ')
+ viewer.querySelector('span').textContent=shot.dataset.frame
 }
 if(viewer.showModal) shots.forEach((shot,i)=>shot.onclick=e=>{
  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
  e.preventDefault()
  showShot(i)
  viewer.showModal()
+})
+viewer.addEventListener('close',()=>{
+ const shot=shots[current]
+ const index=panels.indexOf(shot.closest('.series'))
+ if(index!==-1 && panels[index].hidden)selectSeries(index)
+ shot.focus({preventScroll:true})
+ const box=shot.getBoundingClientRect()
+ if(box.bottom<70||box.top>innerHeight)shot.scrollIntoView({block:'center'})
 })
 const arrows=viewer.querySelectorAll('div button')
 arrows[0].onclick=()=>showShot(current-1)
@@ -250,12 +270,6 @@ function track(e){
 }
 booth.addEventListener('pointermove',track,{passive:true})
 booth.addEventListener('pointerdown',track,{passive:true})
-for(const a of shots)a.addEventListener('pointermove',e=>{
- if(!moving)return
- const rect=a.getBoundingClientRect()
- a.style.setProperty('--x',e.clientX-rect.left+'px')
- a.style.setProperty('--y',e.clientY-rect.top+'px')
-})
 function update(){
  document.documentElement.classList.toggle('reactive',moving)
  toggle.hidden=false
