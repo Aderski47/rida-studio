@@ -43,18 +43,74 @@ sound.addEventListener('click',()=>{
 const intro = document.querySelector('#prologue')
 const listen = document.querySelector('#listen')
 let opening = !!intro, pending = false, loadTimer
+// In points in seconds, measured from the radio's first audio sample.
+const cuts=[
+  [.10,'haze',50],[.59,'mooring',30],[.79,'gulls',55],
+  [1.04,'facade',54],[1.24,'roofline',50],[1.64,'',50],
+  [2.16,'trees',45],[2.32,'atheer',53],[2.48,'dialogue',36],
+  [2.66,'sunbreak',68],[3.21,'silhouette',53]
+]
+const reel=document.querySelector('#reel')
+const skip=document.querySelector('#skipReel')
+let finished=false, raf, watchdog
+function cueImages(){
+  if(!reel || !opening || matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  for(const cut of cuts){
+    if(!cut[1])continue
+    const img=new Image()
+    img.alt=''
+    img.decoding='async'
+    img.style.objectPosition=cut[2]+'% center'
+    img.onload=()=>cut[4]=true
+    img.src='images/'+cut[1]+'.webp'
+    cut[3]=img
+    if(img.decode)img.decode().then(()=>cut[4]=true).catch(()=>{})
+  }
+}
+function enterPortfolio(){
+  if(finished)return
+  finished=true
+  if(raf)cancelAnimationFrame(raf)
+  clearTimeout(watchdog)
+  intro.remove()
+  document.querySelector('#story').inert=false
+  document.documentElement.classList.remove('tuning-in')
+  sound.focus({preventScroll:true})
+}
 function revealStory(){
-  if (!opening || !pending) return
-  opening = false
+  if(!opening || !pending)return
+  opening=false
   clearTimeout(loadTimer)
-  intro.classList.add('live')
   runBackground()
-  setTimeout(()=>{
-    intro.remove()
-    document.querySelector('#story').inert = false
-    document.documentElement.classList.remove('tuning-in')
-    sound.focus({preventScroll:true})
-  },reduced.matches ? 0 : 3320)
+  if(reduced.matches || music.paused || !reel){enterPortfolio();return}
+  intro.classList.add('live')
+  skip.hidden=false
+  skip.focus({preventScroll:true})
+  skip.onclick=enterPortfolio
+  intro.onkeydown=e=>{if(e.key==='Escape')enterPortfolio()}
+  const stage=reel.querySelector('.frames'),counter=reel.querySelector('output')
+  let last=-1
+  const start=performance.now()
+  function edit(){
+    if(finished)return
+    const time=music.currentTime
+    if(reduced.matches || music.paused || time>=4.35 || performance.now()-start>6400){enterPortfolio();return}
+    let i=cuts.length-1
+    while(i>=0 && time<cuts[i][0])i--
+    if(i>=0 && last!==i){
+      last=i
+      let shot=cuts[i]
+      if(shot[1] && !shot[4])shot=cuts.slice(0,i).reverse().find(s=>s[4])||cuts.find(s=>s[4])
+      if(shot?.[4])stage.replaceChildren(shot[3])
+      else stage.replaceChildren()
+      reel.dataset.phase=i===5?'word':i===cuts.length-1?'end':shot?.[4]?'still':'word'
+      counter.textContent=String(i+1).padStart(2,'0')+' / 11'
+    }
+    if(time>=3.96)intro.classList.add('out')
+    raf=requestAnimationFrame(edit)
+  }
+  watchdog=setTimeout(enterPortfolio,6800)
+  edit()
 }
 function audioProblem(){
   if (!opening || !pending) return
@@ -67,7 +123,9 @@ function audioProblem(){
 if (intro) {
   const receiver = document.querySelector('#receiver img')
   function roll(){
+    if(intro.classList.contains('ready'))return
     intro.classList.add('ready')
+    cueImages()
   }
   if (receiver.complete) roll()
   else {

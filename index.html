@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <title>Rida El Bani — Camera trainee in Morocco</title>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script>
 if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
 </script>
@@ -30,7 +30,12 @@ if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',locat
   <div id="receiver"><img src="images/air.webp" width="1350" height="900" fetchpriority="high" alt="A pocket radio floating in the dark"></div>
   <div id="dust" aria-hidden="true"></div>
   <div id="openingLine">ESSAOUIRA · MOROCCO<p id="openingTitle">It started with a <em>radio.</em></p></div>
-  <div id="credit">A PORTFOLIO BY<p>Rida El Bani</p></div>
+  <div id="reel" aria-hidden="true">
+    <div class="frames"></div>
+    <div class="title">Rida<span> El Bani<i>.</i></span></div>
+    <div class="stamp">REB <output></output></div>
+  </div>
+  <button type="button" id="skipReel" hidden>Skip intro ↗</button>
   <div id="transport">
     <div id="band" aria-hidden="true"></div>
     <button id="listen" type="button" aria-label="Play music and enter portfolio">Play</button>
@@ -126,4 +131,4 @@ document.querySelector('#prologue').hidden=false
 <p class="intro">I’m based in Rabat and can travel within Morocco by arrangement. Call or email me about camera trainee opportunities.</p>
 <div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div><div class="actions"><a class="cv" href="Rida-El-Bani-CV.pdf?v=10" download>Download CV ↓</a><a href="#top">Back to top ↑</a></div></div></footer>
 </div>
-<script src="player.js?v=17" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
+<script src="player.js?v=18" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
