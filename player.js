@@ -36,8 +36,13 @@ function connectRadio(){
     radio={source,low,high,gain}
   }catch{}
 }
-// Shared reception envelope. Two brief interruptions, then a slower return.
-const tuning=[[0,0],[.09,.68],[.19,.39],[.28,1],[.39,.97],[.49,.5],[.57,.73],[.71,.22],[.83,.29],[1,0]]
+// Shared reception envelope. Irregular dropout, sometimes followed by a faint echo.
+let tuning=[[0,0],[.09,.68],[.19,.39],[.28,1],[.39,.97],[.49,.5],[.57,.73],[.71,.22],[.83,.29],[1,0]]
+function varyReception(){
+  const peak=.22+Math.random()*.36
+  const echo=Math.random()<.45 ? .12 : .3+Math.random()*.41
+  tuning=[[0,0],[peak*.47,Math.random()*.5],[peak,1],[peak+.09,.24],[peak+.17,echo],[1,0]]
+}
 function reception(p){
   for(let i=1;i<tuning.length;i++){
     const [at,v]=tuning[i], [last,prev]=tuning[i-1]
@@ -66,10 +71,11 @@ function stopNoise(){
   noise.src.stop(now+.03)
   noise=null
 }
-function retune(duration=.24,depth=.62,reverse=false){
+function retune(duration=.12+Math.random()*.1,depth=.18+Math.random()*.17,reverse=false){
   if(music.paused||music.muted||music.volume===0||filmPlaying||document.hidden||desk?.state!=='running')return
   connectRadio()
   stopNoise()
+  if(!finished)varyReception()
   const rate=desk.sampleRate
   const buffer=desk.createBuffer(1,Math.ceil(duration*rate),rate)
   const samples=buffer.getChannelData(0)
@@ -80,10 +86,10 @@ function retune(duration=.24,depth=.62,reverse=false){
     const white=Math.random()*2-1
     smooth+=(white-smooth)*(1-Math.exp(-2*Math.PI*(2600+d*4900)/rate))
     rumble+=(smooth-rumble)*(1-Math.exp(-2*Math.PI*520/rate))
-    if(Math.random()<42/rate)crackle=white
+    if(Math.random()<23/rate)crackle=white
     crackle*=.86
     phase+=2*Math.PI*(560+1070*(reverse?1-p:p))/rate
-    samples[i]=d*(.235*(smooth-rumble)+.115*crackle+.011*Math.sin(phase))
+    samples[i]=d*(.115*(smooth-rumble)+.055*crackle+.002*Math.sin(phase))
   }
   const src=desk.createBufferSource(),gain=desk.createGain()
   src.buffer=buffer
@@ -273,6 +279,40 @@ function revealStory(){
     lens.onplaying=()=>{if(music.currentTime<1.74)intro.classList.add('dive')}
     lens.play().catch(()=>{})
   }
+  // Draw in SVG coordinates, using the same clock as Hold and Resume.
+  const signature=reel.querySelector('.autograph')
+  const nib=signature.querySelector('.nib')
+  const strokes=[...signature.querySelectorAll('path')]
+  let lengths,total
+  function writeName(time){
+    if(time<8.7 || reel.dataset.phase!=='end')return
+    if(!lengths){
+      lengths=strokes.map(path=>path.getTotalLength?.()||0)
+      total=lengths.reduce((a,b)=>a+b,0)
+    }
+    if(!total)return
+    const sweep=ease((time-8.7)/.42)
+    const written=Math.max(0,Math.min(1,(time-9.12)/1.61))
+    let remaining=total*(.68*written+.32*ease(written))
+    let tip
+    strokes.forEach((path,i)=>{
+      const fraction=Math.max(0,Math.min(1,remaining/lengths[i]))
+      path.style.strokeDashoffset=1-fraction
+      if(!tip && (fraction<1||i===strokes.length-1))tip=path.getPointAtLength(fraction*lengths[i])
+      remaining-=lengths[i]
+    })
+    let {x,y}=tip
+    if(sweep<1){
+      const box=keys[3].getBoundingClientRect(),matrix=signature.getScreenCTM()
+      if(!matrix)return
+      const start=new DOMPoint(box.right+.019*box.height,box.top+.43*box.height).matrixTransform(matrix.inverse())
+      x+=(start.x-x)*(1-sweep)
+      y+=(start.y-y)*(1-sweep)+55*Math.sin(Math.PI*sweep)
+    }
+    const h=7+165*(1-sweep),w=7+1.2*(1-sweep)
+    nib.setAttribute('transform','translate('+x+' '+y+') rotate('+(6+45*Math.sin(Math.PI*sweep))+') scale('+w+' '+h+')')
+    nib.style.opacity=1-ease((time-10.73)/.13)
+  }
   let typed=0
   function typeAndClose(time){
     const count=time>=8.7?5:strikes.filter(t=>time>=t).length
@@ -283,6 +323,7 @@ function revealStory(){
       })
       typed=count
     }
+    writeName(time)
     // One continuous move independent of the cuts. Ease in from the full
     // photograph and settle into black just before the title moves left.
     const start=cuts[0][0],end=10.93
@@ -431,6 +472,7 @@ function audioProblem(){
   document.querySelector('#issue').hidden=false
 }
 if (intro) {
+  skip.onclick=()=>{opening=false;enterPortfolio()}
   const receiver = document.querySelector('#receiver img')
   function roll(){
     if(intro.classList.contains('ready'))return
@@ -501,18 +543,6 @@ videos.forEach(v=>v.addEventListener('play',()=>{
   videos.forEach(other=>{if(other!==v) other.pause()})
 }))
 
-const collections=document.querySelector('.collections')
-const choices=[...collections.querySelectorAll('button')]
-const panels=choices.map(button=>document.getElementById(button.getAttribute('aria-controls')))
-function selectSeries(i){
- choices.forEach((button,n)=>{
-  button.setAttribute('aria-pressed',String(i===n))
-  panels[n].hidden=i!==n
- })
-}
-choices.forEach((button,i)=>button.onclick=()=>selectSeries(i))
-selectSeries(0)
-collections.hidden=false
 const viewer=document.querySelector('dialog')
 const shots=[...document.querySelectorAll('.gallery a')]
 let current=0, startX
@@ -531,8 +561,6 @@ if(viewer.showModal) shots.forEach((shot,i)=>shot.onclick=e=>{
 })
 viewer.addEventListener('close',()=>{
  const shot=shots[current]
- const index=panels.indexOf(shot.closest('.series'))
- if(index!==-1 && panels[index].hidden)selectSeries(index)
  shot.focus({preventScroll:true})
  const box=shot.getBoundingClientRect()
  if(box.bottom<70||box.top>innerHeight)shot.scrollIntoView({block:'center'})
@@ -551,92 +579,21 @@ viewer.ontouchend=e=>{
 }
 const $=sel=>document.querySelector(sel)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const compact=matchMedia('(max-width: 800px), (pointer: coarse)')
-const portrait=matchMedia('(orientation: portrait)')
-const screenLayer=$('.screen'), toggle=$('#motion'), booth=$('.booth'), dial=$('#dial')
-const angles=$('#angles')
-let moving=!reduced.matches, media, useImage=false
-function stopBackground(){
- const prev=media
- media=null
- if(prev){prev.remove();if(prev.tagName==='VIDEO')prev.pause()}
-}
-function fallback(v){
- if(v!==media||document.hidden)return
- useImage=true
- stopBackground()
- runBackground()
-}
+const toggle=$('#motion')
+let moving=!reduced.matches
 function runBackground(){
- if((intro&&!finished)||!moving||document.hidden||!inView){stopBackground();return}
- if(media)return
- if(compact.matches||useImage||navigator.maxTouchPoints>0){
-  const pic=new Image()
-  media=pic
-  pic.alt=''
-  pic.className='moving'
-  pic.onload=()=>pic.classList.add('ready')
-  pic.src=portrait.matches?'images/horizon-mobile.webp?v=9':'images/horizon-wide.webp?v=9'
-  screenLayer.append(pic)
-  return
- }
- const vid=document.createElement('video')
- media=vid
- vid.muted=vid.defaultMuted=vid.loop=vid.playsInline=true
- vid.disablePictureInPicture=true
- vid.tabIndex=-1
- vid.className='moving'
- vid.onplaying=()=>vid.classList.add('ready')
- vid.onpause=vid.onerror=()=>fallback(vid)
- vid.src='horizon.mp4?v=9'
- screenLayer.append(vid)
- vid.play().catch(()=>fallback(vid))
- setTimeout(()=>{if(media===vid&&!vid.classList.contains('ready'))fallback(vid)},10000)
+ document.documentElement.classList.toggle('reactive',moving)
 }
-let inView=true
-if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{
- inView=e.isIntersecting
- runBackground()
-},{rootMargin:'250px'}).observe(screenLayer)
-const sheet=new Image()
-sheet.onload=()=>{
- angles.style.backgroundImage='url("images/receiver-turn.webp")'
- $('.turntable').classList.add('loaded')
-}
-sheet.onerror=()=>{$('.scale').hidden=true;$('.tuning label').hidden=true}
-function loadAngles(){sheet.src='images/receiver-turn.webp'}
-if('IntersectionObserver' in window)new IntersectionObserver(([e],obs)=>{
- if(e.isIntersecting){loadAngles();obs.disconnect()}
-},{rootMargin:'500px'}).observe(booth)
-else loadAngles()
-function view(n){
- const value=Math.max(0,Math.min(12,Math.round(n)))
- dial.value=value
- angles.style.backgroundPosition=(value%5*25)+'% '+(Math.floor(value/5)*50)+'%'
- booth.style.setProperty('--lamp',(36+value*28/12)+'%')
- booth.style.setProperty('--read',(5+value*7.5)+'%')
- dial.setAttribute('aria-valuetext',Math.round(-8.6+value*3.72)+' degrees')
-}
-view(6)
-dial.oninput=()=>view(+dial.value)
-function track(e){
- if(e.target.closest('a,input,label,.scale')||(!moving&&e.buttons===0))return
- const pos=(e.clientX-booth.getBoundingClientRect().left)/booth.clientWidth
- view((pos-.14)*12/.72)
-}
-booth.addEventListener('pointermove',track,{passive:true})
-booth.addEventListener('pointerdown',track,{passive:true})
 function update(){
  document.documentElement.classList.toggle('reactive',moving)
  toggle.hidden=false
- toggle.textContent=moving?'Ⅱ Pause':'▶ Motion'
+ toggle.textContent=moving?'Ⅱ Motion':'▶ Motion'
  toggle.title=moving?'Pause motion':'Resume motion'
  toggle.setAttribute('aria-label',toggle.title)
  runBackground()
 
 }
 toggle.onclick=()=>{moving=!moving;update()}
-portrait.addEventListener('change',()=>{if(media&&media.tagName==='IMG'){stopBackground();runBackground()}})
 reduced.addEventListener('change',()=>{moving=!reduced.matches;update()})
 document.addEventListener('visibilitychange',runBackground)
 update()
@@ -664,6 +621,8 @@ function snow(seconds,depth,reverse){
   cancelAnimationFrame(snowFrame)
   const start=performance.now(),w=veil.width,h=veil.height
   const pixels=raster.createImageData(w,h),bytes=pixels.data
+  const center=.12+Math.random()*.76,drift=(reverse?-1:1)*(.04+Math.random()*.14)
+  const width=2+Math.random()*8
   let last=-1
   function paint(now){
     const p=Math.max(0,(now-start)/(seconds*1000))
@@ -673,10 +632,10 @@ function snow(seconds,depth,reverse){
     if(frame===last)return
     last=frame
     const strength=reception(p)*depth
-    const line=(reverse?1-p:p)*h
+    const line=(center+(p-.5)*drift)*h+Math.random()*5
     for(let y=0,k=0;y<h;y++){
       const dist=Math.abs(y-line)
-      const stripe=dist<3?1:dist<17 ? .4 : Math.random()<.06 ? .32 : .06
+      const stripe=(Math.random()<.023?.32:.035)+.72*Math.exp(-dist/width)*Math.random()
       const shift=Math.random()*50
       for(let x=0;x<w;x++){
         const v=shift+Math.random()*202
@@ -685,8 +644,8 @@ function snow(seconds,depth,reverse){
       }
     }
     raster.putImageData(pixels,0,0)
-    veil.style.opacity=String(.78*strength)
-    veil.style.backdropFilter='grayscale('+strength+') contrast('+(1+strength*.19)+')'
+    veil.style.opacity=String(.42*strength)
+    veil.style.backdropFilter='grayscale('+(strength*.38)+') contrast('+(1+strength*.08)+')'
   }
   snowFrame=requestAnimationFrame(paint)
 }
@@ -694,7 +653,9 @@ function transitionSignal(reverse,small=false){
   const now=performance.now()
   if(now-lastChange<480||document.hidden||filmPlaying||viewer.open)return
   lastChange=now
-  const seconds=small ? .23 : .46,depth=small ? .61 : 1
+  varyReception()
+  const seconds=(.18+Math.random()*.22)*(small?.68:1)
+  const depth=(.27+Math.random()**2*.36)*(small?.63:1)
   retune(seconds,depth,reverse)
   snow(seconds,depth,reverse)
 }
@@ -717,9 +678,5 @@ window.addEventListener('scroll',locate,{passive:true})
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return
   const id=a.hash.slice(1)
-  if(id==='top'||id==='giza'||channelNames.includes(id))stationChange(id==='giza'?'skills':id)
+  if(id==='top'||id==='chance'||channelNames.includes(id))stationChange(id==='chance'?'films':id)
 }))
-choices.forEach((b,i)=>b.addEventListener('click',()=>{
-  const previous=choices.findIndex(el=>el.getAttribute('aria-pressed')==='true')
-  if(previous!==i)transitionSignal(i<previous,true)
-},{capture:true}))
