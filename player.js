@@ -4,16 +4,16 @@ const sound = document.querySelector('#sound')
 let playing = false, failed = false
 function soundState(){
   const on = playing && !music.paused && !music.error
-  const seconds = Math.floor(music.currentTime || 0)
-  const label = on ? '0:' + String(seconds).padStart(2,'0') : failed || music.error ? 'Retry' : 'Play'
+  sound.querySelector('i').textContent=on?'Ⅱ':'▶'
+  const label=on?'Pause':failed?'Retry':'Radio'
   sound.setAttribute('aria-pressed',String(on))
   sound.querySelector('span').textContent = label
-  sound.title = on ? 'Pause soundtrack' : 'Play soundtrack'
+  sound.title = on ? 'Pause radio' : 'Play radio'
   sound.setAttribute('aria-label',sound.title)
 }
 // Keep the native music player intact until a running context can carry it.
 let desk,radio,noise,filmPlaying=false,restoreMix
-const channelNames=['films','work','photos','training','skills','contact']
+const channelNames=['camera','editing','vfx','photos','work','training','contact']
 function prepareRadio(){
   try{
     if(!desk)desk=new (window.AudioContext||window.webkitAudioContext)()
@@ -75,7 +75,7 @@ function retune(duration=.12+Math.random()*.1,depth=.18+Math.random()*.17,revers
   if(music.paused||music.muted||music.volume===0||filmPlaying||document.hidden||desk?.state!=='running')return
   connectRadio()
   stopNoise()
-  if(!finished)varyReception()
+  
   const rate=desk.sampleRate
   const buffer=desk.createBuffer(1,Math.ceil(duration*rate),rate)
   const samples=buffer.getChannelData(0)
@@ -126,377 +126,61 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden)silence()
   else if(!music.paused)prepareRadio()
 })
-let probeStarted=false
-async function startMusic(auto=false){
-  prepareRadio()
-  failed = false
-  if (music.error) music.load()
-  music.muted = false
-  try {
-    await music.play()
-    playing = !music.paused
-  } catch (error) {
-    if (auto && opening && error?.name==='NotAllowedError'){
-      clearTimeout(loadTimer)
-      pending=false
-      listen.textContent='Play'
-      return
-    }
-    if (error?.name === 'AbortError') return
-    failed = true
-    audioProblem()
-    if (failed) music.controls = true
-  }
-  soundState()
+document.querySelectorAll(".play img").forEach(img=>{const fallback=()=>img.classList.add("missing");img.addEventListener("error",fallback);if(img.complete&&!img.naturalWidth)fallback()})
+const finished=true
+const air=document.querySelector('#air')
+const sig=document.querySelector('.autograph')
+const sequence=['images/receiver.webp','images/storm.webp','images/contrail.webp','images/sunbreak.webp']
+let tick
+function clearAir(){
+ clearTimeout(tick)
+ air.classList.remove('on')
+ sig.classList.remove('signing')
+ const lens=air.querySelector('video')
+ if(lens)lens.pause()
 }
-music.volume = .85
-music.controls = false
-music.addEventListener('playing',()=>{ playing=true; failed=false; music.controls=false; soundState() })
-for (const name of ['pause','waiting','error']) music.addEventListener(name,()=>{
-  playing=false
-  soundState()
+function playAir(){
+ clearAir()
+ if(!moving||reduced.matches||window.scrollY>innerHeight*.55)return
+ let i=0
+ function next(){
+  if(i===sequence.length){clearAir();return}
+  const img=new Image()
+  img.alt=''
+  img.onload=()=>{
+    if(music.paused||!moving||window.scrollY>innerHeight*.55)return
+    air.textContent='';air.appendChild(img)
+    air.classList.add('on')
+    if(i===1){
+      tick=setTimeout(()=>{
+        const lens=document.createElement('video')
+        lens.muted=true
+        lens.playsInline=true
+        lens.src=selectVideo(lens,'probe.mp4')
+        lens.onplaying=()=>{if(!music.paused&&i===1&&air.classList.contains('on')){air.textContent='';air.appendChild(lens)}}
+        lens.play().catch(()=>{})
+        tick=setTimeout(next,1300)
+      },1150)
+    }else{
+      if(i===2)sig.classList.add('signing')
+      tick=setTimeout(next,i===4?1400:720)
+    }
+  }
+  img.onerror=clearAir
+  img.src=sequence[i++]
+ }
+ next()
+}
+music.volume=.85
+sound.hidden=false
+music.addEventListener('playing',()=>{playing=true;failed=false;soundState();retune();playAir()})
+music.addEventListener('pause',()=>{playing=false;soundState();clearAir()})
+sound.addEventListener('click',async()=>{
+ if(!music.paused){music.pause();return}
+ prepareRadio()
+ try{await music.play()}catch{failed=true;soundState()}
 })
-music.addEventListener('timeupdate',soundState)
-sound.hidden = false
-sound.addEventListener('click',()=>{
-  if (!playing || music.paused || music.error) startMusic()
-  else { playing=false; music.pause() }
-  soundState()
-})
-const intro = document.querySelector('#prologue')
-const listen = document.querySelector('#listen')
-let opening = !!intro, pending = false, loadTimer
-// In points in seconds, measured from the radio's first audio sample.
-// Repeat one ridgeline in different light. Absolute cut times follow the music.
-const cuts=[
-  [2.17,'storm',50],[3.30,'sunbreak',50],[4.64,'contrail',50],
-  [5.58,'storm',50],[6.20,'sunbreak',50],[6.62,'contrail',50],
-  [7.14,'storm',50],[7.34,'contrail',50],[7.46,'sunbreak',50],
-  [7.86,'storm',50],[8.70,'sunbreak',50]
-]
-const reel=document.querySelector('#reel')
-const skip=document.querySelector('#skipReel')
-let finished=false, raf, watchdog
-// The dial can be scrubbed before audio permission and during the two inserts.
-let frequency=96, insert=0, touchedAt=-1, lastBurst=-1
-function tune(n,steps=0){
-  if(insert!==n){insert=n;intro.dataset.insert=n}
-  frequency=Math.min(108,Math.max(88,frequency+steps))
-  intro.style.setProperty('--needle',(82-(frequency-88)*3.62)+'%')
-
-}
-function tuneBy(delta){
-  if(finished||probeStarted||reduced.matches)return
-  const t=performance.now()
-  touchedAt=t
-  tune(delta>0?2:1,Math.sign(delta)*Math.min(1.5,Math.abs(delta)/80))
-  if(t-lastBurst>180){retune();lastBurst=t}
-}
-function startReceiver(auto){
-  if(pending||!opening||finished)return
-  pending=true
-  prepareRadio()
-  listen.textContent='Tuning…'
-  document.querySelector('#issue').hidden=true
-  loadTimer=setTimeout(audioProblem,10000)
-  startMusic(auto)
-}
-let autoTried=false,travel=0,unveiled=false
-function autoTune(){
-  if(autoTried||!opening||reduced.matches||!intro.classList.contains('ready'))return
-  autoTried=true
-  if(unveiled)startReceiver(true)
-}
-function moveRadio(e){
-  if(!e.isTrusted||e.pointerType!=='mouse'||!opening)return
-  travel+=Math.abs(e.movementX)+Math.abs(e.movementY)
-  if(travel>32)autoTune()
-}
-function wheelRadio(e){
-  if(e.ctrlKey||!e.deltaY||!e.isTrusted)return
-  tuneBy(e.deltaY)
-  autoTune()
-}
-if(intro){
-  intro.addEventListener('pointermove',moveRadio,{passive:true})
-  intro.addEventListener('wheel',wheelRadio,{passive:true})
-  let previous
-  intro.addEventListener('touchstart',e=>{previous=e.touches[0].clientY},{passive:true})
-  intro.addEventListener('touchmove',e=>{
-    const y=e.touches[0].clientY
-    if(Math.abs(previous-y)>5){tuneBy((previous-y)*3);previous=y;autoTune()}
-  },{passive:true})
-}
-function cueImages(){
-  if(!reel || !opening || matchMedia('(prefers-reduced-motion: reduce)').matches)return
-  for(const cut of cuts){
-    if(!cut[1])continue
-    const img=new Image()
-    img.alt=''
-    img.decoding='async'
-    img.className=cut[1]
-    img.onload=()=>cut[4]=true
-    img.src='images/'+cut[1]+'.webp'
-    cut[3]=img
-    if(img.decode)img.decode().then(()=>cut[4]=true).catch(()=>{})
-  }
-}
-function enterPortfolio(){
-  if(finished)return
-  finished=true
-  if(!probeStarted)silence()
-  if(raf)cancelAnimationFrame(raf)
-  clearTimeout(watchdog)
-  intro.remove()
-  runBackground()
-  document.querySelector('#story').inert=false
-  document.documentElement.classList.remove('tuning-in')
-  sound.focus({preventScroll:true})
-}
-function revealStory(){
-  if(!opening || !pending)return
-  opening=false
-  clearTimeout(loadTimer)
-  if(reduced.matches || music.paused || !reel){enterPortfolio();return}
-  intro.classList.add('live')
-
-  retune()
-  skip.hidden=false
-  skip.focus({preventScroll:true})
-  skip.onclick=enterPortfolio
-  intro.onkeydown=e=>{if(e.key==='Escape')enterPortfolio()}
-  const stage=reel.querySelector('.frames'),counter=reel.querySelector('output')
-  const keys=[...reel.querySelectorAll('.letters b')]
-  const strikes=[7.14,7.34,7.46,7.86]
-  const lens=document.querySelector('#probe')
-  function plunge(){
-    probeStarted=true
-    intro.classList.add("crossing")
-    intro.classList.add('probing')
-    if(!lens?.play)return
-    lens.muted=true
-    lens.playbackRate=1.26
-    lens.onplaying=()=>{if(music.currentTime<1.74)intro.classList.add('dive')}
-    lens.play().catch(()=>{})
-  }
-  // Draw in SVG coordinates, using the same clock as Hold and Resume.
-  const signature=reel.querySelector('.autograph')
-  const nib=signature.querySelector('.nib')
-  const strokes=[...signature.querySelectorAll('path')]
-  let lengths,total
-  function writeName(time){
-    if(time<8.7 || reel.dataset.phase!=='end')return
-    if(!lengths){
-      lengths=strokes.map(path=>path.getTotalLength?.()||0)
-      total=lengths.reduce((a,b)=>a+b,0)
-    }
-    if(!total)return
-    const sweep=ease((time-8.7)/.42)
-    const written=Math.max(0,Math.min(1,(time-9.12)/1.61))
-    let remaining=total*(.68*written+.32*ease(written))
-    let tip
-    strokes.forEach((path,i)=>{
-      const fraction=Math.max(0,Math.min(1,remaining/lengths[i]))
-      path.style.strokeDashoffset=1-fraction
-      if(!tip && (fraction<1||i===strokes.length-1))tip=path.getPointAtLength(fraction*lengths[i])
-      remaining-=lengths[i]
-    })
-    let {x,y}=tip
-    if(sweep<1){
-      const box=keys[3].getBoundingClientRect(),matrix=signature.getScreenCTM()
-      if(!matrix)return
-      const start=new DOMPoint(box.right+.019*box.height,box.top+.43*box.height).matrixTransform(matrix.inverse())
-      x+=(start.x-x)*(1-sweep)
-      y+=(start.y-y)*(1-sweep)+55*Math.sin(Math.PI*sweep)
-    }
-    const h=7+165*(1-sweep),w=7+1.2*(1-sweep)
-    nib.setAttribute('transform','translate('+x+' '+y+') rotate('+(6+45*Math.sin(Math.PI*sweep))+') scale('+w+' '+h+')')
-    nib.style.opacity=1-ease((time-10.73)/.13)
-  }
-  let typed=0
-  function typeAndClose(time){
-    const count=time>=8.7?5:strikes.filter(t=>time>=t).length
-    if(count!==typed){
-      keys.forEach((key,k)=>{
-        key.classList.toggle('struck',k<count)
-        key.classList.toggle('active',k===count-1 && time<8.7)
-      })
-      typed=count
-    }
-    writeName(time)
-    // One continuous move independent of the cuts. Ease in from the full
-    // photograph and settle into black just before the title moves left.
-    const start=cuts[0][0],end=10.93
-    const progress=Math.max(0,Math.min(1,(time-start)/(end-start)))
-    const close=ease(progress**1.65)
-    reel.style.setProperty('--close',close.toFixed(5))
-    if(time>=10.33)intro.classList.add('closing')
-  }
-  let last=-1
-  // Freeze only the picture. The broadcast continues under a held frame.
-  const transport=document.querySelector('#review')
-  const hold=document.querySelector('#hold')
-  let held=false,offset=0,heldAt=0
-  function display(i){
-    last=i
-    let shot=cuts[i]
-    if(!shot[4])shot=cuts.slice(0,i).reverse().find(s=>s[4])||cuts.find(s=>s[4])
-    if(shot?.[4])stage.replaceChildren(shot[3])
-    else stage.replaceChildren()
-    const phase=i===cuts.length-1?'end':cuts[i][0]>=strikes[0]?'type':'still'
-    reel.dataset.phase=held?'inspect':phase
-    reel.dataset.direction=['left','right','push'][i%3]
-    counter.textContent=String(i+1).padStart(2,'0')+' // '+cuts.length
-  }
-  function inspect(step){
-    if(last<0||finished||intro.classList.contains('closing'))return
-    clearTimeout(watchdog)
-    if(!held)heldAt=elapsed-offset
-    held=true
-    hold.textContent='Resume'
-    intro.classList.add('held')
-    const n=Math.max(0,Math.min(cuts.length-1,last+step))
-    if(step)heldAt=cuts[n][0]+.001
-    display(n)
-    transport.setAttribute('aria-label','Inspecting frame '+(n+1)+' of '+cuts.length)
-  }
-  function toggleHold(){
-    if(!held){inspect(0);return}
-    offset=elapsed-heldAt
-    held=false
-    hold.textContent='Hold'
-    intro.classList.remove('held')
-    transport.setAttribute('aria-label','Montage controls')
-    display(last)
-    restartWatchdog()
-  }
-  hold.onclick=toggleHold
-  document.querySelector('#backFrame').onclick=()=>inspect(-1)
-  document.querySelector('#nextFrame').onclick=()=>inspect(1)
-  stage.onclick=toggleHold
-  intro.onkeydown=e=>{
-    if(e.key==='Escape'){enterPortfolio();return}
-    if(last<0||e.repeat)return
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      e.preventDefault()
-      inspect(e.key==='ArrowLeft'?-1:1)
-    }else if(e.code==='Space'&&e.target===skip){
-      e.preventDefault()
-      toggleHold()
-    }
-  }
-  let prev=0,elapsed=0
-  function restartWatchdog(){
-    clearTimeout(watchdog)
-    watchdog=setTimeout(enterPortfolio,18500)
-  }
-
-  const ease=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
-  function travel(t){
-    // Travel left across the fascia without ever reversing the dolly.
-    const push=ease(t/.91)
-    const slide=ease((t-1.12)/.86)
-    const punch=ease((t-1.89)/.64)
-    const zoom=1+push*.94+.11*t+.28*punch
-    const pan=-.38*push+.69*slide-.28*punch
-    intro.style.setProperty('--pan',(pan*100)+'%')
-    intro.style.setProperty('--rise',(-8*push+2*slide+6*punch)+'%')
-    intro.style.setProperty('--zoom',zoom)
-  }
-  function carryTitle(){
-    const origin=reel.querySelector('.title')
-    const target=document.querySelector('.identity h1')
-    if(!origin.getBoundingClientRect||!target.animate){enterPortfolio();return}
-    const from=origin.getBoundingClientRect()
-    enterPortfolio()
-    const to=target.getBoundingClientRect()
-    const copy=target.cloneNode(true)
-    copy.setAttribute('aria-hidden','true')
-    Object.assign(copy.style,{position:'fixed',zIndex:150,pointerEvents:'none',transformOrigin:'0 0',top:to.top+'px',left:to.left+'px',width:to.width+'px',margin:'0',fontSize:getComputedStyle(target).fontSize})
-    document.body.append(copy)
-    target.style.visibility='hidden'
-    const flight=copy.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+from.width/to.width+')'},{transform:'none'}],{duration:925,easing:'cubic-bezier(.64,0,.17,1)',fill:'both'})
-    function finish(){
-      target.style.visibility=''
-      copy.remove()
-      window.removeEventListener('scroll',finish)
-      window.removeEventListener('resize',finish)
-    }
-    flight.onfinish=flight.oncancel=finish
-    window.addEventListener('scroll',finish,{once:true})
-    window.addEventListener('resize',finish,{once:true})
-  }
-  function edit(){
-    if(finished)return
-    const now=music.currentTime
-    elapsed+=now>=prev?now-prev:Math.max(0,(music.duration||prev)-prev+now)
-    prev=now
-    const clock=elapsed-offset
-    if(held){raf=requestAnimationFrame(edit);return}
-    if(clock<3)travel(clock)
-    if(clock<1.24){
-      if(performance.now()-touchedAt>420){
-        const n=clock<.82?1:2
-        if(n!==insert)retune()
-        tune(n,(95+clock*6.4)-frequency)
-      }
-    }else if(!probeStarted)plunge()
-    const time=clock
-    if(reduced.matches || music.paused){enterPortfolio();return}
-    let i=cuts.length-1
-    while(i>=0 && time<cuts[i][0])i--
-    if(i>=0 && last!==i){
-      transport.hidden=false
-      display(i)
-    }
-    typeAndClose(time)
-    // Hand off at full black. The entrance keeps its own clock if audio buffers.
-    if(time>=11.04){
-      const story=document.querySelector('#story')
-      story.classList.add('arriving')
-      setTimeout(()=>story.classList.remove('arriving'),2600)
-      carryTitle()
-      return
-    }
-    raf=requestAnimationFrame(edit)
-  }
-  restartWatchdog()
-  edit()
-}
-function audioProblem(){
-  if (!opening || !pending) return
-  clearTimeout(loadTimer)
-  pending=false
-  music.pause()
-  listen.textContent='Retry'
-  document.querySelector('#issue').hidden=false
-}
-if (intro) {
-  skip.onclick=()=>{opening=false;enterPortfolio()}
-  const receiver = document.querySelector('#receiver img')
-  function roll(){
-    if(intro.classList.contains('ready'))return
-    intro.classList.add('ready')
-    cueImages()
-    setTimeout(()=>{unveiled=true;if(autoTried)startReceiver(true)},2200)
-  }
-  if (receiver.complete) roll()
-  else {
-    receiver.addEventListener('load',roll,{once:true})
-    receiver.addEventListener('error',roll,{once:true})
-    setTimeout(roll,4500)
-  }
-  listen.addEventListener('click',()=>startReceiver(false))
-  music.addEventListener('playing',revealStory)
-  music.addEventListener('error',audioProblem)
-  document.querySelector('#silent').onclick=()=>{
-    music.pause()
-    pending=true
-    revealStory()
-  }
-}
 soundState()
-
 // Lower the bed during an embedded film. The silent 3D clips need no change.
 const filmOrigin='https://www.youtube-nocookie.com'
 function watchFilm(frame){
@@ -513,7 +197,7 @@ window.addEventListener('message',e=>{
   if([0,2,5].includes(state))filmMix(false)
 })
 
-const videos = document.querySelectorAll('main video')
+const videos = document.getElementsByClassName('local-film')
 let active
 function closePlayer() {
   if (active) active.frame.replaceWith(active.link)
@@ -522,27 +206,67 @@ function closePlayer() {
 }
 for (const link of document.querySelectorAll('[data-video]')) {
   link.addEventListener('click', event => {
+    if(location.protocol==='file:'){music.pause();return}
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    videos.forEach(v=>v.pause())
+    Array.from(videos).forEach(v=>v.pause())
     closePlayer()
     const frame = document.createElement('iframe')
     frame.title = link.getAttribute('aria-label')
-    frame.allowFullscreen = true
+    frame.allowFullscreen = true;frame.allow='autoplay; fullscreen; picture-in-picture'
     frame.referrerPolicy = 'origin'
     frame.id='film-'+link.dataset.video
     watchFilm(frame)
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)
     link.replaceWith(frame)
     active = {frame,link}
     frame.focus()
   })
 }
-videos.forEach(v=>v.addEventListener('play',()=>{
+for(const btn of document.querySelectorAll('[data-clip]')){
+ btn.onclick=()=>{
   closePlayer()
-  videos.forEach(other=>{if(other!==v) other.pause()})
-}))
-
+  Array.from(videos).forEach(other=>other.pause())
+  const v=document.createElement('video')
+  v.controls=true;v.muted=true
+  v.playsInline=true
+  v.className='local-film'
+  v.setAttribute('aria-label',btn.getAttribute('aria-label').slice(5))
+  v.poster=btn.querySelector('img').src
+  v.onplay=()=>{ closePlayer();Array.from(videos).forEach(el=>{if(el!==v)el.pause()}) }
+  v.onerror=()=>{v.replaceWith(btn);btn.querySelector('span').textContent='Retry'}
+  v.src=selectVideo(v,btn.dataset.clip)
+  btn.replaceWith(v)
+  v.play().catch(()=>{})
+  v.focus({preventScroll:true})
+ }
+}
+const dial=document.querySelector('.dial')
+const dials=Array.from(dial.querySelectorAll('a'))
+let selected=dials[0]
+function tuneTo(id){
+ const next=dials.find(a=>a.hash==='#'+id)
+ if(next)selected=next
+ dials.forEach(a=>{
+  if(a===next)a.setAttribute('aria-current','location')
+  else a.removeAttribute('aria-current')
+ })
+ dial.style.setProperty('--at',(selected.offsetLeft+selected.offsetWidth/2)+'px')
+}
+dial.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+ e.preventDefault()
+ const i=dials.indexOf(e.target)
+ const n=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3
+ dials[n].focus({preventScroll:true})
+ dials[n].click()
+})
+window.addEventListener('resize',()=>tuneTo(station))
+document.fonts.ready.then(()=>tuneTo(station))
+window.addEventListener('load',locate)
+function selectVideo(el,url){
+ return el.canPlayType('video/mp4; codecs="avc1.42E01E"')?url:url.replace('.mp4','.webm')
+}
 const viewer=document.querySelector('dialog')
 const shots=[...document.querySelectorAll('.gallery a')]
 let current=0, startX
@@ -579,25 +303,10 @@ viewer.ontouchend=e=>{
 }
 const $=sel=>document.querySelector(sel)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const toggle=$('#motion')
 let moving=!reduced.matches
-function runBackground(){
- document.documentElement.classList.toggle('reactive',moving)
-}
-function update(){
- document.documentElement.classList.toggle('reactive',moving)
- toggle.hidden=false
- toggle.textContent=moving?'Ⅱ Motion':'▶ Motion'
- toggle.title=moving?'Pause motion':'Resume motion'
- toggle.setAttribute('aria-label',toggle.title)
- runBackground()
-
-}
-toggle.onclick=()=>{moving=!moving;update()}
-reduced.addEventListener('change',()=>{moving=!reduced.matches;update()})
-document.addEventListener('visibilitychange',runBackground)
-update()
-
+function update(){moving=!reduced.matches;if(!moving)clearAir()}
+if(reduced.addEventListener)reduced.addEventListener('change',update)
+else reduced.addListener(update)
 // Keep the navigation legible as the film scrolls away.
 const masthead=document.querySelector('header')
 function shadeHeader(){masthead.classList.toggle('solid',window.scrollY>32)}
@@ -663,9 +372,11 @@ function stationChange(id){
   if(!finished||station===id)return
   const reverse=channelNames.indexOf(id)<channelNames.indexOf(station)
   station=id
-  transitionSignal(reverse)
+  tuneTo(id)
+  if(dials.some(a=>a.hash==="#"+id))transitionSignal(reverse)
 }
 function locate(){
+  if(window.scrollY>innerHeight*.55)clearAir()
   if(!finished)return
   clearTimeout(scrollCue)
   scrollCue=setTimeout(()=>{
@@ -678,5 +389,5 @@ window.addEventListener('scroll',locate,{passive:true})
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.defaultPrevented)return
   const id=a.hash.slice(1)
-  if(id==='top'||id==='chance'||channelNames.includes(id))stationChange(id==='chance'?'films':id)
+  if(id==='top'||id==='chance'||channelNames.includes(id))stationChange(id==='chance'?'editing':id)
 }))

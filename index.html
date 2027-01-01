@@ -4,132 +4,64 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="I’m Rida El Bani, based in Rabat and looking to join a feature film camera crew as a trainee. View my films, camera experience and photography.">
-<link rel="canonical" href="https://aderski47.github.io/rida-studio/">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=31">
+<meta name="description" content="I shoot and edit short films and build 3D scenes. Based in Rabat and available across Morocco.">
+<link rel="canonical" href="https://ridaelbani.pages.dev/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Rida El Bani — Camera trainee // Morocco">
-<meta property="og:description" content="Camera trainee based in Rabat and available across Morocco. Films, camera experience and photography.">
-<meta property="og:url" content="https://aderski47.github.io/rida-studio/">
-<meta property="og:image" content="https://aderski47.github.io/rida-studio/share.jpg">
+<meta property="og:title" content="Rida El Bani — Camera · Editing · VFX">
+<meta property="og:description" content="Camera, editing and visual effects by Rida El Bani.">
+<meta property="og:url" content="https://ridaelbani.pages.dev/">
+<meta property="og:image" content="https://ridaelbani.pages.dev/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A still from By Chance, directed by Rida El Bani with cinematography by Saad Rguioueg">
 <meta name="twitter:card" content="summary_large_image">
-<title>Rida El Bani — Camera trainee // Morocco</title>
+<title>Rida El Bani — Camera · Editing · VFX</title>
 <link rel="preload" href="dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="display.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=32">
-<script>
-if(/^#[a-zA-Z0-9_-]{43}$/.test(location.hash))history.replaceState(null,'',location.pathname)
-</script>
-<link rel="sitemap" type="application/xml" href="sitemap.xml">
-</head>
-<body id="top">
-<section id="prologue" hidden role="dialog" aria-modal="true" aria-labelledby="openingTitle">
-  <div id="receiver"><img src="images/receiver.webp" width="1800" height="1200" fetchpriority="high" alt="A pocket radio floating in the dark"><i class="cursor" aria-hidden="true"></i><video id="probe" muted playsinline preload="auto" aria-hidden="true" src="probe.mp4"></video></div>
-
-  <div id="openingLine">ESSAOUIRA · MOROCCO<p id="openingTitle">It started with a <em>radio.</em></p></div>
-  <div id="reel" aria-hidden="true">
-    <div class="frames"></div>
-    <div class="title"><span class="letters"><b>R</b><b>I</b><b>D</b><b>A</b></span><svg class="autograph" aria-hidden="true" viewBox="0 0 375 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-<path pathLength="1" d="M67 29C107 1 33 8 18 37Q9 57 59 43C17 51 -7 90 36 84C79 78 132 -27 104 14C91 31 58 100 94 73L120 55"/>
-<path pathLength="1" d="M127 91Q151 37 174 11L142 80"/>
-<path pathLength="1" d="M118 50C120 22 230 -8 205 28Q192 44 153 53C244 28 184 88 126 89Q116 89 118 83"/>
-<path pathLength="1" d="M226 56C227 32 186 82 205 78Q216 74 233 49Q210 92 243 65L258 48L243 77Q287 26 274 56C254 98 295 57 300 48Q271 96 329 59"/>
-<path pathLength="1" d="M306 33L310 28"/>
-<path pathLength="1" d="M98 105Q242 75 367 77Q319 80 284 88"/>
-<rect class="nib" x="-.5" y="-.5" width="1" height="1" rx=".16" fill="currentColor" stroke="none" opacity="0"/></svg></div>
-    <div class="matte top"></div><div class="matte bottom"></div>
-    <div class="stamp"><output></output></div>
-  </div>
-  <div id="review" role="group" aria-label="Montage controls" hidden>
-    <button type="button" id="backFrame" aria-label="Previous photograph">←</button>
-    <button type="button" id="hold">Hold</button>
-    <button type="button" id="nextFrame" aria-label="Next photograph">→</button>
-  </div>
-  <button type="button" id="skipReel">Skip intro ↗</button>
-  <div id="transport">
-    <div id="band" aria-hidden="true"></div>
-    <button id="listen" type="button" aria-label="Play music and enter portfolio">Play</button>
-    <div id="issue" role="status" hidden>Sound unavailable. <button id="silent" type="button">Enter without sound</button></div>
-  </div>
-</section>
-<script>
-document.documentElement.classList.add('tuning-in')
-document.querySelector('#prologue').hidden=false
-</script>
-<canvas id="interference" width="432" height="244" aria-hidden="true"></canvas><div id="story">
-<script>document.querySelector('#story').inert=true</script>
-
-<a class="skip" href="#films">Skip to films</a>
-<header><div class="wrap bar">
-<a class="brand" href="#top" aria-label="Rida El Bani home"><img src="favicon.svg?v=31" alt="" width="36" height="36"></a>
-<nav aria-label="Portfolio"><a href="#films">Films</a><a href="#work">Experience</a><a href="#photos">Photos</a><a href="#contact">Contact</a></nav>
-<div class="controls"><button id="sound" hidden type="button" aria-label="Background music" aria-pressed="false"><i aria-hidden="true">♫</i> <span>Play</span></button>
-<button id="motion" type="button" hidden>Pause motion</button></div></div></header>
-<audio id="soundtrack" preload="auto" controls loop src="essaouira.mp3?v=28"></audio>
-<main>
-<section class="hero" aria-label="Introduction">
-<div class="screen" aria-hidden="true"></div>
-<div class="wrap identity">
-<small><i></i> Rabat // Available across Morocco</small>
-<h1 aria-label="Rida El Bani">RIDA<span class="sr">El Bani</span><svg class="autograph" aria-hidden="true" viewBox="0 0 375 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+<link rel="stylesheet" href="style.css?v=34">
+</head><body id="top"><header><div class="wrap bar"><a class="brand" href="#top" aria-label="Rida El Bani home"><img src="favicon.svg" alt="" width="34" height="34"></a>
+<nav aria-label="Portfolio"><div class="dial"><a href="#camera">Camera</a><a href="#editing">Editing</a><a href="#vfx">VFX</a><div class="ticks" aria-hidden="true"></div></div><a href="#photos">Photography</a><a href="#contact">Contact ↗</a></nav>
+<button id="sound" type="button" hidden><i aria-hidden="true">▶︎</i> <span>Radio</span></button></div></header>
+<audio id="soundtrack" preload="none" loop src="essaouira.mp3"></audio>
+<canvas id="interference" width="432" height="244" aria-hidden="true"></canvas>
+<main><section class="hero"><div class="screen"><div id="air" aria-hidden="true"></div></div>
+<div class="wrap identity"><small><i></i>Rabat // Available across Morocco</small><h1 aria-label="Rida El Bani">RIDA<span class="sr">El Bani</span><svg class="autograph" aria-hidden="true" viewBox="0 0 375 115" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 <path pathLength="1" d="M67 29C107 1 33 8 18 37Q9 57 59 43C17 51 -7 90 36 84C79 78 132 -27 104 14C91 31 58 100 94 73L120 55"/>
 <path pathLength="1" d="M127 91Q151 37 174 11L142 80M118 50C120 22 230 -8 205 28Q192 44 153 53C244 28 184 88 126 89Q116 89 118 83"/>
 <path pathLength="1" d="M226 56C227 32 186 82 205 78Q216 74 233 49Q210 92 243 65L258 48L243 77Q287 26 274 56C254 98 295 57 300 48Q271 96 329 59M306 33L310 28"/>
 <path pathLength="1" d="M98 105Q242 75 367 77Q319 80 284 88"/>
-</svg></h1><p class="role">Camera trainee</p>
-<p class="pitch">I’m from Safi, and I’m looking to join the camera department on a feature film. I’ve shot short films and worked in a live TV studio, and my training in editing and VFX shapes how I frame a shot.</p>
-<div class="actions"><a class="watch" href="#films">View films ↓</a><a class="cv" href="Rida-El-Bani-CV.pdf?v=31" download>Download CV ↓</a></div>
-<div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a></div>
-<a class="credit" href="#chance">By Chance // Cinematography by Saad Rguioueg</a>
-</div></section>
-<section class="wrap" id="films"><h2><span>01</span>Selected films</h2>
-<div class="two lead">
-<article><small>ISMAC · 2025–26</small><h3>SAR7A <span lang="ar" dir="rtl">سرحة</span></h3><b>Camera operator // Writer, director &amp; editor</b><p>In Safi, I cast two brothers and their father. I directed the boys from behind the camera for their first acting roles.</p><div class="player"><a class="play" href="https://youtu.be/A92NhfSYqz4" data-video="A92NhfSYqz4" aria-label="Play SAR7A"><img loading="lazy" width="480" height="360" alt="" src="https://i.ytimg.com/vi/A92NhfSYqz4/hqdefault.jpg"><span>▶ Play film</span></a></div><a class="external" href="https://youtu.be/A92NhfSYqz4" rel="noreferrer">Watch on YouTube ↗</a></article>
-<article><small>FTA · Ouarzazate</small><h3>A Day in Safi</h3><b>Camera operator // Creator &amp; editor</b><p>I shot and edited this portrait of my hometown for a Film Techniques and Aesthetics assignment in Ouarzazate.</p><div class="player"><a class="play" href="https://youtu.be/nrNQlmr7_hw" data-video="nrNQlmr7_hw" aria-label="Play A day in Safi"><img loading="lazy" width="480" height="360" alt="" src="https://i.ytimg.com/vi/nrNQlmr7_hw/hqdefault.jpg"><span>▶ Play film</span></a></div><a class="external" href="https://youtu.be/nrNQlmr7_hw" rel="noreferrer">Watch on YouTube ↗</a></article>
-</div>
-<div class="two more">
-<article id="chance"><small>ISMAC · 2026</small><h3>By Chance <span lang="ar" dir="rtl">صدفة</span></h3><b>Director &amp; editor</b>
-<p>Two strangers almost meet in Maâmora forest. I let Ayoub walk out of the frame just before Atheer passes between the same two trees, so we see how close they came before they do.</p>
+</svg></h1>
+<h2 class="disc" aria-label="Camera · Editing · VFX"><a href="#camera">Camera</a> <em aria-hidden="true">·</em> <a href="#editing">Editing</a> <em aria-hidden="true">·</em> <a href="#vfx">VFX</a></h2>
+<p class="pitch">I’m a filmmaker from Safi, based in Rabat. I shoot and edit short films, build 3D scenes in Blender and have worked in live television.</p>
+<div class="actions"><a href="#contact">Get in touch ↗</a><a href="Rida-El-Bani-CV.pdf?v=34" download="Rida-El-Bani-CV.pdf">Download CV ↓</a></div>
+<a class="credit" href="#chance">By Chance // Cinematography by Saad Rguioueg</a></div></section><section class="wrap" id="camera"><h2><span>01 //</span>Camera</h2><div class="two"><article id="sar7a"><small>ISMAC · 2025–26</small><h3>SAR7A <span lang="ar" dir="rtl">سرحة</span></h3><b>Camera operator // Writer, director &amp; editor</b><p>I cast two brothers and their father in Safi. From behind the camera, I directed the boys in their first acting roles.</p><div class="player"><a class="play" href="https://youtu.be/A92NhfSYqz4" data-video="A92NhfSYqz4" aria-label="Play SAR7A"><img loading="lazy" width="480" height="360" alt="" src="https://i.ytimg.com/vi/A92NhfSYqz4/hqdefault.jpg"><span>▶︎ Play film</span></a></div><a class="external" href="https://youtu.be/A92NhfSYqz4" rel="noreferrer">Watch on YouTube ↗</a></article><article id="safi"><small>FTA · Ouarzazate</small><h3>A Day in Safi</h3><b>Camera operator // Creator &amp; editor</b><p>A portrait of my hometown, which I shot and edited for a Film Techniques and Aesthetics assignment in Ouarzazate.</p><div class="player"><a class="play" href="https://youtu.be/nrNQlmr7_hw" data-video="nrNQlmr7_hw" aria-label="Play A day in Safi"><img loading="lazy" width="480" height="360" alt="" src="https://i.ytimg.com/vi/nrNQlmr7_hw/hqdefault.jpg"><span>▶︎ Play film</span></a></div><a class="external" href="https://youtu.be/nrNQlmr7_hw" rel="noreferrer">Watch on YouTube ↗</a></article></div><p class="related">Studio work // <a href="#lodj">L’ODJ Media ↘</a></p></section><section class="wrap" id="editing"><h2><span>02 //</span>Editing</h2><div class="two"><article id="chance"><small>ISMAC · 2026</small><h3>By Chance <span lang="ar" dir="rtl">صدفة</span></h3><b>Director &amp; editor</b>
+<p>Two strangers almost meet. Ayoub leaves the frame just before Atheer passes between the same two trees. Later, jump cuts carry us through their day together.</p>
 <div class="stills">
 <img width="880" height="374" loading="lazy" decoding="async" src="images/atheer.webp" alt="Atheer looking past the camera">
 <img width="880" height="374" loading="lazy" decoding="async" src="images/trees.webp" alt="Two trunks frame a clearing">
 <img width="880" height="374" loading="lazy" decoding="async" src="images/dialogue.webp" alt="Ayoub and Atheer talking in the forest"></div><small class="external">Film stills · Cinematography by Saad Rguioueg</small></article>
-<article><small>ISMAC · 2024</small><h3>INNERUPT</h3><b>Director &amp; editor</b><p>I directed and edited this experimental short at ISMAC.</p><div class="player"><a class="play" href="https://youtu.be/200nx17f7HM" data-video="200nx17f7HM" aria-label="Play INNERUPT"><img width="480" height="360" src="https://i.ytimg.com/vi/200nx17f7HM/hqdefault.jpg" loading="lazy" alt=""><span>▶ Play film</span></a></div><a class="external" href="https://youtu.be/200nx17f7HM" rel="noreferrer">Watch on YouTube ↗</a></article>
-</div></section>
-<section class="wrap" id="work"><h2><span>02</span>Camera experience</h2>
-<div class="two"><article><small>Oct – Nov 2026</small><h3>L’ODJ Media</h3><b>Camera &amp; studio intern</b>
-<p>I operated a Sony camera on location for <em>Al Alam</em>. In the studio, I switched between three cameras on a Datavideo HS-1300 for <em>Focus</em> and <em>Hadith fi Taalime</em>. I also monitored recordings, edited interviews and cut teasers.</p></article>
-<article><small>Romanian television</small><h3>Grandpas Over Flowers</h3><b>Executive assistant</b>
-<p>I joined the Romanian production team on location from Marrakech to M’Hamid El Ghizlane.</p></article></div>
-<div class="facts"><div><small>Equipment</small><p>Sony camera · Datavideo HS-1300 switcher · RØDECaster Pro II</p></div>
-<div><small>Languages</small><p>English · French · Arabic</p></div></div></section>
-<section class="wrap" id="photos"><h2><span>03</span>Photography</h2>
+<article><small>ISMAC · 2024</small><h3>INNERUPT</h3><b>Director &amp; editor</b><p>An experimental short that I directed and edited at ISMAC.</p><div class="player"><a class="play" href="https://youtu.be/200nx17f7HM" data-video="200nx17f7HM" aria-label="Play INNERUPT"><img width="480" height="360" src="https://i.ytimg.com/vi/200nx17f7HM/hqdefault.jpg" loading="lazy" alt=""><span>▶︎ Play film</span></a></div><a class="external" href="https://youtu.be/200nx17f7HM" rel="noreferrer">Watch on YouTube ↗</a></article>
+</div><p class="related">I also edited <a href="#sar7a">SAR7A ↑</a> and <a href="#safi">A Day in Safi ↑</a></p></section><section class="wrap" id="vfx"><h2><span>03 //</span>VFX</h2><div class="two"><article id="giza"><h3>The Book of the Dead</h3><b>3D modelling // Felucca</b><p>For the Giza sequence of my graduation film, I rebuilt a prop felucca in Blender.</p><div class="clip"><button type="button" data-clip="giza.mp4" aria-label="Play Silent breakdown of the wireframe pyramids, clay and textured felucca, and sunset render"><img loading="lazy" src="images/giza.webp" alt=""><span>▶︎ Play</span></button></div><small>ISMC · 13 s · Silent</small></article><article><h3>Al-Watan Cup</h3><b>3D stadium recreation // Team project</b><p>At SWITCHco in Marrakech, I helped the team recreate the stadium in 3D.</p><div class="clip"><button type="button" data-clip="stadium.mp4" aria-label="Play Camera move from outside the 3D stadium to the event space"><img loading="lazy" src="images/cup.webp" alt=""><span>▶︎ Play</span></button></div><small>SWITCHco · 13 s · Silent</small></article><article id="scan"><h3>Radio scan</h3><b>3D scanning // Modelling</b><p>I scanned my radio with an iPhone 8 and rebuilt it in Blender.</p><div class="clip"><button type="button" data-clip="probe.mp4" aria-label="Play Radio close-up"><img loading="lazy" src="images/receiver.webp" alt=""><span>▶︎ Play</span></button></div><small>Blender // Silent</small></article></div></section><section class="wrap" id="photos"><h2><span>04 //</span>Photography</h2>
 <div class="gallery"><figure style="--ratio:2.3739"><a href="images/contrail.webp" data-frame="Across the ridge // 01 // 08"><img loading="lazy" decoding="async" width="1600" height="674" src="images/contrail.webp" alt="A thin sunlit contrail crosses a pale sky above snow-covered peaks"></a><figcaption>Across the ridge<span>01 // 08</span></figcaption></figure>
-<figure style="--ratio:1.7778"><a href="images/roofline.webp" data-frame="Roofline // 02 // 08"><img loading="lazy" decoding="async" width="1600" height="900" src="images/roofline.webp" alt="Dark vents line up against a snow-covered forest in black and white"></a><figcaption>Roofline<span>02 // 08</span></figcaption></figure>
-<figure style="--ratio:1.3333"><a href="images/storm.webp" data-frame="Cloud cover // 03 // 08"><img loading="lazy" decoding="async" width="1600" height="1200" src="images/storm.webp" alt="Dark clouds close over the mountains, leaving a narrow break in the sky"></a><figcaption>Cloud cover<span>03 // 08</span></figcaption></figure>
-<figure style="--ratio:1.7778"><a href="images/cliff.webp" data-frame="Cliffside // 04 // 08"><img loading="lazy" decoding="async" width="1088" height="612" src="images/cliff.webp" alt="Waves reach a cliff seen through a gap in the rocks"></a><figcaption>Cliffside<span>04 // 08</span></figcaption></figure>
+<figure style="--ratio:1.7778"><a href="images/roofline.webp" data-frame="Roofline // 02 // 08"><img loading="lazy" decoding="async" width="1600" height="900" src="images/roofline.webp" alt="Dark vents line up against a snow-covered forest in black and white"></a><figcaption>Roofline<span>02 // 08</span></figcaption></figure><div aria-hidden="true" class="break phone"></div>
+<figure style="--ratio:1.3333"><a href="images/storm.webp" data-frame="Cloud cover // 03 // 08"><img loading="lazy" decoding="async" width="1600" height="1200" src="images/storm.webp" alt="Dark clouds close over the mountains, leaving a narrow break in the sky"></a><figcaption>Cloud cover<span>03 // 08</span></figcaption></figure><div aria-hidden="true" class="break"></div>
+<figure style="--ratio:1.7778"><a href="images/cliff.webp" data-frame="Cliffside // 04 // 08"><img loading="lazy" decoding="async" width="1088" height="612" src="images/cliff.webp" alt="Waves reach a cliff seen through a gap in the rocks"></a><figcaption>Cliffside<span>04 // 08</span></figcaption></figure><div aria-hidden="true" class="break phone"></div>
 <figure style="--ratio:0.6663"><a href="images/aground.webp" data-frame="Aground // 05 // 08"><img loading="lazy" decoding="async" width="1066" height="1600" src="images/aground.webp" alt="An empty boat rests on cracked earth below bare hills"></a><figcaption>Aground<span>05 // 08</span></figcaption></figure>
-<figure style="--ratio:1.5009"><a href="images/mooring.webp" data-frame="At anchor // 06 // 08"><img loading="lazy" decoding="async" width="1600" height="1066" src="images/mooring.webp" alt="A white boat floats beneath the reflection of a terraced hillside"></a><figcaption>At anchor<span>06 // 08</span></figcaption></figure>
+<figure style="--ratio:1.5009"><a href="images/mooring.webp" data-frame="At anchor // 06 // 08"><img loading="lazy" decoding="async" width="1600" height="1066" src="images/mooring.webp" alt="A white boat floats beneath the reflection of a terraced hillside"></a><figcaption>At anchor<span>06 // 08</span></figcaption></figure><div aria-hidden="true" class="break"></div><div aria-hidden="true" class="break phone"></div>
 <figure style="--ratio:1.3333"><a href="images/gulls.webp" data-frame="Two gulls // 07 // 08"><img loading="lazy" decoding="async" width="1088" height="816" src="images/gulls.webp" alt="Two gulls on a sea wall against the blue sea"></a><figcaption>Two gulls<span>07 // 08</span></figcaption></figure>
 <figure style="--ratio:1.3333"><a href="images/silhouette.webp" data-frame="Last light // 08 // 08"><img loading="lazy" decoding="async" width="1600" height="1200" src="images/silhouette.webp" alt="A dark silhouette rises from the water against a band of amber light"></a><figcaption>Last light<span>08 // 08</span></figcaption></figure>
 </div>
 <dialog aria-label="Photography viewer"><form method="dialog"><button>Close ×</button></form><img alt=""><div><button aria-label="Previous photo">←</button><span aria-live="polite"></span><button aria-label="Next photo">→</button></div></dialog></section>
-<section class="wrap" id="training"><h2><span>04</span>Training</h2>
-<div class="study"><small>2024–26</small><div><b>ISMAC · Rabat</b><p>Master’s programme in Cinema and Television Studies. My research explored how framing guides attention and how an audience reads what happens outside the frame.</p></div></div><div class="study"><small>2023–24</small><div><b>Ibn Zohr University · Ouarzazate</b><p>Bachelor of Excellence in Film Techniques and Aesthetics.</p></div></div><div class="study"><small>2021–23</small><div><b>ISMC · Ouarzazate</b><p>Specialised Technician in Special Effects.</p></div></div></section>
-<section class="wrap" id="skills"><h2><span>05</span>Editing &amp; VFX</h2>
-<p class="post">I edit and grade in DaVinci Resolve and Premiere Pro. My 3D work ranges from a boat for my graduation film to a stadium and trophy with the team at SWITCHco.</p>
-<div id="switchco"><div class="three">
-<article id="giza"><h3>The Book of the Dead</h3><p>I rebuilt a prop felucca in Blender for the Giza sequence.</p><video controls playsinline preload="none" poster="images/giza.webp" width="960" height="540" src="giza.mp4" aria-label="Silent breakdown of the wireframe pyramids, clay and textured felucca, and sunset render"></video><small>ISMC · 13 s · Silent</small></article>
-<article><h3>AL-WATAN CUP</h3><p>At SWITCHco in Marrakech, I helped the team recreate the stadium in 3D.</p><video controls playsinline preload="none" poster="images/cup.webp" width="848" height="478" src="stadium.mp4" aria-label="Camera move from outside the 3D stadium to the event space"></video><small>SWITCHco · 13 s · Silent</small></article>
-<article><h3>SB17 Trophy</h3><p>I also worked with the SWITCHco team on the trophy and two promotional teasers.</p><video controls playsinline preload="none" poster="images/split.webp" width="960" height="540" src="trophy.mp4" aria-label="SB17 trophy and case rendered against light and dark backgrounds"></video><small>SWITCHco · 14 s · Silent</small></article>
-</div></div></section>
-</main>
-<footer id="contact"><div class="wrap"><h2><span>06</span>Contact</h2>
-<p class="intro">Looking for a camera trainee? I’m based in Rabat and can travel across Morocco.</p>
-<div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="https://wa.me/212770735429">WhatsApp ↗</a></div><div class="actions"><a href="#top">Back to top ↑</a></div></div></footer>
-</div>
-<script src="player.js?v=32" defer onerror="document.querySelector('#prologue').remove();document.querySelector('#story').inert=false;document.documentElement.classList.remove('tuning-in')"></script></body></html>
+<section class="wrap" id="work"><h2><span>05 //</span>Experience</h2><div class="two"><article id="lodj"><small>Oct – Nov 2026</small><h3>L’ODJ Media</h3><b>Camera &amp; studio intern</b>
+<p>I operated a camera on location for <em>Al Alam</em> and switched between three studio cameras. I also edited interviews and cut teasers.</p></article>
+<article><small>Romanian television</small><h3>Grandpas Over Flowers</h3><b>Executive assistant</b>
+<p>I joined the Romanian production team on location, from Marrakech to M’Hamid El Ghizlane.</p></article></div>
+<div class="facts"><div><small>Equipment</small><p>Sony camera · Datavideo HS-1300 switcher · RØDECaster Pro II</p></div>
+<div><small>Languages</small><p>English · French · Arabic</p></div></div></section>
+<section class="wrap" id="training"><h2><span>06 //</span>Training</h2>
+<div class="study"><small>2024–26</small><div><b>ISMAC · Rabat</b><p>Master’s programme in Cinema and Television Studies. My research explored how framing guides attention and how audiences read what happens outside the frame.</p></div></div><div class="study"><small>2023–24</small><div><b>Ibn Zohr University · Ouarzazate</b><p>Bachelor of Excellence in Film Techniques and Aesthetics.</p></div></div><div class="study"><small>2021–23</small><div><b>ISMC · Ouarzazate</b><p>Specialised Technician in Special Effects.</p></div></div></section>
+</main><footer id="contact"><div class="wrap"><h2><span>07 //</span>Contact</h2>
+<p class="intro">Need help with camera, editing or VFX? I’m based in Rabat and available for work across Morocco.</p>
+<div class="contact"><a href="tel:+212770735429">+212 770 735 429</a><a href="mailto:elbani-reda@live.fr">elbani-reda@live.fr ↗</a><a href="https://wa.me/212770735429">WhatsApp ↗</a></div><div class="actions"><a href="#top">Back to top ↑</a></div></div></footer><script src="player.js?v=34" defer></script></body></html>
